@@ -1,35 +1,42 @@
-@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Syne:wght@700;800&display=swap');
 
 :root {
-    --bg: #09090B;
-    --surface: #111114;
-    --surface-2: #18181C;
-    --surface-3: #222228;
-    --ink: #FAFAFA;
-    --ink-2: #A1A1AA;
-    --ink-3: #71717A;
-    --line: #27272A;
-    --line-strong: #3F3F46;
+    --bg: #050505;
+    --surface: #0D0D0F;
+    --surface-elevated: #141418;
+    --surface-hover: #1B1B20;
+    --ink: #FFFFFF;
+    --ink-2: #A3A3A8;
+    --ink-3: #636369;
+    --line: #1F1F24;
+    --line-bright: #32323A;
 
     --yellow: #FACC15;
-    --yellow-hover: #EAB308;
-    --yellow-ink: #09090B;
-    --yellow-soft: rgba(250, 204, 21, 0.10);
-    --yellow-border: rgba(250, 204, 21, 0.32);
+    --yellow-hot: #FDE047;
+    --yellow-ink: #050505;
+    --yellow-glow: rgba(250, 204, 21, 0.16);
+    --yellow-dim: rgba(250, 204, 21, 0.08);
+    --yellow-border: rgba(250, 204, 21, 0.35);
 
-    --r-xl: 20px;
+    --r-xl: 18px;
     --r-lg: 14px;
     --r-md: 10px;
     --r-pill: 999px;
 }
 
+/* Full-bleed dark architectural grid canvas */
 html, body, .gradio-container, .gradio-container > .main, .gradio-container > .main > .wrap {
     width: 100% !important;
     max-width: 100% !important;
     min-height: 100vh !important;
     margin: 0 !important;
     padding: 0 !important;
-    background: var(--bg) !important;
+    background-color: var(--bg) !important;
+    background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(250, 204, 21, 0.12), transparent 65%),
+        linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px) !important;
+    background-size: 100% 100%, 44px 44px, 44px 44px !important;
     color: var(--ink) !important;
     font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
     box-sizing: border-box !important;
@@ -49,52 +56,61 @@ footer {
     display: none !important;
 }
 
+/* Precision top accent bar */
 .top-strip {
     display: flex;
     width: 100%;
     height: 3px;
-    background: var(--line);
+    background: var(--bg);
 }
 
 .top-strip span {
     flex: 1;
-    background: var(--yellow);
 }
 
-.top-strip span:nth-child(2) { opacity: 0.7; }
-.top-strip span:nth-child(3) { opacity: 0.4; }
-.top-strip span:nth-child(4) { opacity: 0.2; }
+.top-blue { background: var(--yellow); box-shadow: 0 0 12px var(--yellow); }
+.top-red { background: #FFFFFF; opacity: 0.9; }
+.top-yellow { background: var(--yellow); opacity: 0.45; }
+.top-green { background: #27272A; }
 
+/* Navigation Header */
 .brand-row {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 18px 28px;
+    padding: 16px 32px;
     border-bottom: 1px solid var(--line);
-    background: var(--bg);
+    background: rgba(5, 5, 5, 0.85);
+    backdrop-filter: blur(12px);
+    position: sticky;
+    top: 0;
+    z-index: 50;
 }
 
 .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-weight: 700;
+    gap: 12px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
     font-size: 1.05rem;
+    letter-spacing: -0.02em;
     color: var(--ink) !important;
+    text-transform: uppercase;
 }
 
 .brand-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: var(--surface-2);
-    border: 1px solid var(--line-strong);
-    padding: 5px 9px;
-    border-radius: 8px;
-    font-family: monospace;
-    font-weight: 800;
-    font-size: 0.88rem;
+    background: var(--surface-elevated);
+    border: 1px solid var(--line-bright);
+    padding: 5px 10px;
+    border-radius: 7px;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 0.85rem;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
 }
 
 .brand-icon .b { color: var(--ink) !important; }
@@ -102,73 +118,98 @@ footer {
 .brand-icon .g { color: var(--ink-2) !important; }
 
 .status-pill {
-    background: var(--yellow-soft);
-    color: var(--yellow) !important;
-    border: 1px solid var(--yellow-border);
-    padding: 5px 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface-elevated);
+    color: var(--ink) !important;
+    border: 1px solid var(--line-bright);
+    padding: 6px 14px;
     border-radius: var(--r-pill);
+    font-family: 'JetBrains Mono', monospace;
     font-size: 0.68rem;
-    font-weight: 700;
+    font-weight: 600;
     letter-spacing: 0.08em;
 }
 
+.status-pill::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--yellow);
+    box-shadow: 0 0 8px var(--yellow);
+}
+
+/* Editorial Hero Banner */
 .hero {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 16px;
-    padding: 20px 28px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: end;
+    gap: 24px;
+    padding: 28px 32px;
     border-bottom: 1px solid var(--line);
-    background: var(--surface);
+    background: linear-gradient(180deg, rgba(20, 20, 24, 0.65) 0%, rgba(5, 5, 5, 0.9) 100%);
 }
 
 .hero-label {
-    display: block;
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
     font-size: 0.7rem;
     font-weight: 700;
-    letter-spacing: 0.12em;
+    letter-spacing: 0.16em;
     color: var(--yellow) !important;
-    margin-bottom: 6px;
+    background: var(--yellow-dim);
+    border: 1px solid var(--yellow-border);
+    padding: 4px 10px;
+    border-radius: 6px;
+    margin-bottom: 12px;
 }
 
 .hero h1 {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2rem, 3.8vw, 2.95rem);
     font-weight: 800;
-    line-height: 1.08;
-    letter-spacing: -0.03em;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
     color: var(--ink) !important;
     margin: 0;
 }
 
 .hero h1 .blue { color: var(--ink) !important; }
-.hero h1 .red { color: var(--yellow) !important; }
-
-.hero-description {
-    font-size: 0.94rem;
-    color: var(--ink-2) !important;
-    margin: 0;
-    line-height: 1.45;
-    max-width: 440px;
+.hero h1 .red {
+    color: var(--yellow) !important;
+    text-shadow: 0 0 32px rgba(250, 204, 21, 0.25);
 }
 
+.hero-description {
+    font-size: 0.95rem;
+    color: var(--ink-2) !important;
+    max-width: 360px;
+    line-height: 1.5;
+    padding-bottom: 4px;
+    border-left: 2px solid var(--line-bright);
+    padding-left: 16px;
+}
+
+/* Main Workspace */
 .chat-card {
     width: 100% !important;
     max-width: 100% !important;
-    background: var(--bg) !important;
+    background: transparent !important;
     border: none !important;
     border-radius: 0 !important;
     box-shadow: none !important;
-    padding: 20px 28px 28px 28px !important;
-    gap: 14px !important;
+    padding: 24px 32px 28px 32px !important;
+    gap: 16px !important;
 }
 
 .section-heading {
-    font-family: 'Plus Jakarta Sans', sans-serif;
-    font-size: 1.1rem;
+    font-family: 'Syne', sans-serif;
+    font-size: 1.15rem;
     font-weight: 700;
     color: var(--ink) !important;
+    letter-spacing: -0.02em;
     margin-bottom: 2px;
 }
 
@@ -178,34 +219,38 @@ footer {
     margin-bottom: 4px;
 }
 
+/* Sleek Welcome Strip */
 .welcome-panel {
     display: flex;
     align-items: center;
-    gap: 12px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-left: 3px solid var(--yellow);
+    gap: 14px;
+    background: var(--surface-elevated);
+    border: 1px solid var(--line-bright);
     border-radius: var(--r-md);
-    padding: 12px 16px;
+    padding: 14px 18px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
 .welcome-icon {
-    width: 32px;
-    height: 32px;
-    min-width: 32px;
+    width: 34px;
+    height: 34px;
+    min-width: 34px;
     border-radius: 8px;
     background: var(--yellow);
     color: var(--yellow-ink) !important;
     display: flex;
     align-items: center;
     justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
     font-size: 1.2rem;
     font-weight: 800;
+    box-shadow: 0 0 16px rgba(250, 204, 21, 0.35);
 }
 
 .welcome-panel strong {
     display: block;
-    font-size: 0.9rem;
+    font-size: 0.92rem;
+    font-weight: 700;
     color: var(--ink) !important;
     margin-bottom: 2px;
 }
@@ -216,22 +261,31 @@ footer {
     color: var(--ink-2) !important;
 }
 
-/* Full-width chat stream */
+/* Full-bleed Terminal Chat Frame */
 #chat-window {
     width: 100% !important;
-    min-height: 440px !important;
+    min-height: 460px !important;
     background: var(--surface) !important;
-    border: 1px solid var(--line) !important;
+    border: 1px solid var(--line-bright) !important;
     border-radius: var(--r-lg) !important;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 20px 50px rgba(0, 0, 0, 0.65) !important;
 }
 
+#chat-window .bubble-wrap {
+    padding: 20px !important;
+}
+
+/* Bot Messages */
 #chat-window [data-testid="bot"],
 #chat-window .message.bot,
 #chat-window .bot {
-    background: var(--surface-2) !important;
+    background: var(--surface-elevated) !important;
     color: var(--ink) !important;
-    border: 1px solid var(--line) !important;
+    border: 1px solid var(--line-bright) !important;
+    border-left: 3px solid var(--yellow) !important;
     border-radius: 14px 14px 14px 4px !important;
+    padding: 14px 18px !important;
+    line-height: 1.6 !important;
 }
 
 #chat-window [data-testid="bot"] *,
@@ -243,37 +297,43 @@ footer {
 #chat-window [data-testid="bot"] code,
 #chat-window .message.bot code,
 #chat-window .bot code {
-    background: var(--yellow-soft) !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 0.84em !important;
+    background: var(--yellow-dim) !important;
     color: var(--yellow) !important;
     border: 1px solid var(--yellow-border);
-    padding: 2px 6px;
+    padding: 2px 7px;
     border-radius: 5px;
 }
 
+/* User Messages */
 #chat-window [data-testid="user"],
 #chat-window .message.user,
 #chat-window .user {
-    background: var(--yellow) !important;
-    color: var(--yellow-ink) !important;
-    border: none !important;
+    background: var(--ink) !important;
+    color: var(--bg) !important;
+    border: 1px solid var(--ink) !important;
     border-radius: 14px 14px 4px 14px !important;
-    font-weight: 500;
+    padding: 12px 16px !important;
+    font-weight: 600 !important;
+    box-shadow: 0 6px 20px rgba(255, 255, 255, 0.08) !important;
 }
 
 #chat-window [data-testid="user"] *,
 #chat-window .message.user *,
 #chat-window .user * {
-    color: var(--yellow-ink) !important;
+    color: var(--bg) !important;
 }
 
-/* Composer */
+/* Input Composer */
 #message-box textarea {
-    background: var(--surface) !important;
-    border: 1px solid var(--line-strong) !important;
+    background: var(--surface-elevated) !important;
+    border: 1px solid var(--line-bright) !important;
     border-radius: var(--r-md) !important;
-    padding: 12px 14px !important;
+    padding: 13px 16px !important;
     font-size: 0.95rem !important;
     color: var(--ink) !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease !important;
 }
 
 #message-box textarea::placeholder {
@@ -282,7 +342,7 @@ footer {
 
 #message-box textarea:focus {
     border-color: var(--yellow) !important;
-    box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.2) !important;
+    box-shadow: 0 0 0 3px var(--yellow-glow) !important;
     outline: none !important;
 }
 
@@ -291,64 +351,75 @@ footer {
     color: var(--yellow-ink) !important;
     border: none !important;
     border-radius: var(--r-md) !important;
-    font-weight: 700 !important;
+    font-family: 'Syne', sans-serif !important;
+    font-weight: 800 !important;
     font-size: 0.92rem !important;
-    min-height: 46px !important;
-    transition: background-color 0.15s ease !important;
+    letter-spacing: 0.02em !important;
+    min-height: 48px !important;
+    box-shadow: 0 4px 20px rgba(250, 204, 21, 0.28) !important;
+    transition: all 0.18s ease !important;
 }
 
 #send-btn:hover {
-    background: var(--yellow-hover) !important;
+    background: var(--yellow-hot) !important;
+    transform: translateY(-1px);
+    box-shadow: 0 6px 26px rgba(250, 204, 21, 0.42) !important;
 }
 
 #clear-btn {
-    background: var(--surface) !important;
-    color: var(--ink-2) !important;
+    background: transparent !important;
+    color: var(--ink-3) !important;
     border: 1px solid var(--line) !important;
     border-radius: var(--r-md) !important;
-    font-size: 0.82rem !important;
+    font-family: 'JetBrains Mono', monospace !important;
+    font-size: 0.75rem !important;
     font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.06em !important;
+    transition: all 0.18s ease !important;
 }
 
 #clear-btn:hover {
-    background: var(--surface-2) !important;
+    background: var(--surface-elevated) !important;
     color: var(--ink) !important;
-    border-color: var(--line-strong) !important;
+    border-color: var(--line-bright) !important;
 }
 
-/* Prompt chips */
+/* Prompt Pills */
 .try-label {
-    font-size: 0.7rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
     font-weight: 700;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.12em;
     color: var(--ink-3) !important;
-    margin-top: 2px;
+    margin-top: 4px;
 }
 
 .prompt-btn {
-    background: var(--surface) !important;
+    background: var(--surface-elevated) !important;
     color: var(--ink) !important;
-    border: 1px solid var(--line) !important;
+    border: 1px solid var(--line-bright) !important;
     border-radius: var(--r-pill) !important;
     font-size: 0.82rem !important;
     font-weight: 500 !important;
-    padding: 7px 14px !important;
+    padding: 8px 16px !important;
     box-shadow: none !important;
-    transition: border-color 0.15s ease, color 0.15s ease !important;
+    transition: all 0.18s ease !important;
 }
 
 .prompt-btn:hover {
-    background: var(--surface-2) !important;
+    background: var(--yellow-dim) !important;
     color: var(--yellow) !important;
-    border-color: var(--yellow-border) !important;
+    border-color: var(--yellow) !important;
+    transform: translateY(-1px);
 }
 
-/* Footer info & disclaimer */
+/* 3-Step Architecture Cards */
 .info-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-    padding: 0 28px;
+    gap: 16px;
+    padding: 0 32px;
     margin-top: 4px;
 }
 
@@ -356,32 +427,52 @@ footer {
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--r-lg);
-    padding: 14px 16px;
+    padding: 18px 20px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.info-item:hover {
+    border-color: var(--line-bright);
+    transform: translateY(-2px);
 }
 
 .info-item strong {
     display: block;
+    font-family: 'JetBrains Mono', monospace;
     font-size: 0.72rem;
     font-weight: 700;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.1em;
     color: var(--yellow) !important;
-    margin-bottom: 4px;
+    margin-bottom: 6px;
 }
 
 .info-item span {
-    font-size: 0.86rem;
+    font-size: 0.88rem;
     color: var(--ink-2) !important;
 }
 
+/* Disclaimer */
 .disclaimer {
     text-align: center;
-    font-size: 0.78rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
     color: var(--ink-3) !important;
-    padding: 20px 28px 36px 28px;
+    padding: 24px 32px 40px 32px;
     margin: 0;
+    line-height: 1.6;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 768px) {
+    .hero {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .hero-description {
+        border-left: none;
+        padding-left: 0;
+    }
+
     .brand-row, .hero, .chat-card, .info-grid, .disclaimer {
         padding-left: 16px !important;
         padding-right: 16px !important;
@@ -393,6 +484,6 @@ footer {
     }
 
     #chat-window {
-        min-height: 360px !important;
+        min-height: 380px !important;
     }
 }
