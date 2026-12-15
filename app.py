@@ -4,6 +4,10 @@ import numpy as np
 import gradio as gr
 import spaces
 
+# ==========================================
+# 1. LOAD MODEL AND DATA
+# ==========================================
+
 model = joblib.load("model.pkl")
 with open("symptoms.json") as f:
     symptoms = json.load(f)
@@ -43,11 +47,16 @@ INTRO = ("I'm a symptom checker built for a school AI project. Tell me what "
          "- `symptoms of malaria` to see a condition's common symptoms\n"
          "- `search pain` to see which symptoms I know")
 
+# ==========================================
+# 2. SYMPTOM MATCHING
+# ==========================================
+
 def stem(w):
     for suf in ("ing", "ed", "s"):
         if w.endswith(suf) and len(w) - len(suf) >= 4:
-            return w[:-len(suf)]
-    return w
+            w = w[:-len(suf)]
+            break
+    return w[:5] if len(w) >= 6 else w
 
 def stems(text):
     return {stem(w) for w in re.findall(r"[a-z']+", text.lower()) if w not in STOP}
@@ -89,9 +98,27 @@ def find_symptoms(text):
             found.add(lower_map[m])
     return found
 
+def suggest(text, exclude):
+    ts = stems(text) - {"pain"}
+    if not ts:
+        return []
+    scored = []
+    for low, ss in sym_stems.items():
+        if lower_map[low] in exclude:
+            continue
+        ov = len((ss - {"pain"}) & ts)
+        if ov:
+            scored.append((ov, -len(ss), low))
+    scored.sort(reverse=True)
+    return [lower_map[l] for _, _, l in scored[:6]]
+
 def is_question(text):
     words = text.lower().split()
     return text.strip().endswith("?") or (words and words[0] in QUESTION_WORDS)
+
+# ==========================================
+# 3. CONDITION LOOKUP
+# ==========================================
 
 def disease_lookup(text):
     t = text.lower().strip().rstrip("?!. ")
@@ -117,6 +144,10 @@ def disease_lookup(text):
         out += "\n"
     out += "*From the training dataset, not medical advice. See a doctor for any health concern.*"
     return out
+
+# ==========================================
+# 4. REPLY LOGIC
+# ==========================================
 
 def build_reply(text, history):
     low = text.lower().strip()
@@ -147,12 +178,16 @@ def build_reply(text, history):
     found = earlier | new
 
     if not new:
-        if words and words[0] in GREETINGS or low.startswith("good morning") \
-                or low.startswith("good afternoon") or low.startswith("good evening"):
+        if (words and words[0] in GREETINGS) or low.startswith(
+                ("good morning", "good afternoon", "good evening")):
             return "👋 Hello! " + INTRO
         if words and words[0] in THANKS:
             return "You're welcome! Stay healthy 💚 Tell me more symptoms any time."
-        if is_question(text):
+        sugg = suggest(text, found)
+        if sugg:
+            msg = ("I couldn't match that exactly. Did you mean one of these? "
+                   "Type the exact name:\n- " + "\n- ".join(sugg))
+        elif is_question(text):
             msg = ("I can only check symptoms or look up a condition's symptoms. "
                    "Try *I have a fever and a headache* or `symptoms of malaria`.")
         else:
@@ -177,15 +212,16 @@ def build_reply(text, history):
     reply += "\n\n*School ML project, not medical advice. See a doctor for any health concern.*"
     return reply
 
+# ==========================================
+# 5. CHAT (LOADER + TYPING EFFECT)
+# ==========================================
+
 def chat(message, history):
     text = get_text(message).strip()
-
     for i in range(6):
         yield "🩺 Analyzing" + "." * (i % 3 + 1)
         time.sleep(0.25)
-
     reply = build_reply(text, history)
-
     out = ""
     for word in reply.split(" "):
         out += word + " "
@@ -193,285 +229,88 @@ def chat(message, history):
         time.sleep(0.03)
 
 # ==========================================
-# SYMPTOM CHECKER - CUSTOM UI
+# 6. DESIGN
 # ==========================================
 
 CSS = """
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Serif+Display&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=DM+Serif+Display&display=swap');
 
 :root {
-    --cream: #FFF9E9;
-    --paper: #FFFFFF;
-    --ink: #252525;
-    --muted: #77736B;
-    --blue: #4285F4;
-    --red: #EA4335;
-    --yellow: #FABB05;
-    --green: #34A853;
+    --cream: #FFF9E9; --paper: #FFFFFF; --ink: #252525; --muted: #77736B;
+    --blue: #4285F4; --red: #EA4335; --yellow: #FABB05; --green: #34A853;
     --line: #E9E2D2;
 }
 
 .gradio-container {
-    max-width: 1050px !important;
-    margin: auto !important;
-    background: var(--cream) !important;
-    font-family: 'DM Sans', sans-serif !important;
+    max-width: 1000px !important; margin: auto !important;
+    background: var(--cream) !important; font-family: 'DM Sans', sans-serif !important;
 }
+body, .main, .contain { background: var(--cream) !important; }
+footer { display: none !important; }
 
-body, .main {
-    background: var(--cream) !important;
-}
-
-footer {
-    display: none !important;
-}
-
-/* Top colour strip */
 .top-strip {
-    height: 7px;
-    background: linear-gradient(
-        90deg,
-        var(--blue) 0 25%,
-        var(--red) 25% 50%,
-        var(--yellow) 50% 75%,
-        var(--green) 75% 100%
-    );
-    border-radius: 10px;
-    margin-bottom: 24px;
+    height: 7px; border-radius: 10px; margin-bottom: 25px;
+    background: linear-gradient(90deg, #4285F4 0%, #4285F4 25%, #EA4335 25%, #EA4335 50%,
+        #FABB05 50%, #FABB05 75%, #34A853 75%, #34A853 100%);
 }
+.brand-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 30px; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 19px; font-weight: 800; }
+.brand-icon { font-size: 26px; letter-spacing: -3px; font-weight: 900; }
+.brand-icon .b { color: var(--blue); } .brand-icon .r { color: var(--red); } .brand-icon .g { color: var(--green); }
+.status-pill { background: #FFF0B9; color: #795900; padding: 9px 15px; border-radius: 30px; font-size: 12px; font-weight: 700; }
 
-/* Header */
-.brand-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 35px;
-}
-
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--ink);
-    font-size: 19px;
-    font-weight: 800;
-}
-
-.brand-icon {
-    font-size: 29px;
-    letter-spacing: -5px;
-    font-weight: 900;
-}
-
-.brand-icon .b {color: var(--blue);}
-.brand-icon .r {color: var(--red);}
-.brand-icon .g {color: var(--green);}
-
-.status-pill {
-    background: #FFF0B9;
-    color: #795900;
-    padding: 9px 15px;
-    border-radius: 30px;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-/* Hero */
-.hero {
-    text-align: center;
-    padding: 10px 10px 28px;
-}
-
+.hero { text-align: center; padding: 10px 10px 25px; }
 .hero-label {
-    display: inline-block;
-    background: var(--yellow);
-    color: var(--ink);
-    padding: 9px 20px;
-    border-radius: 30px;
-    font-size: 12px;
-    font-weight: 800;
-    transform: rotate(-2deg);
-    box-shadow: 0 3px 0 #D9A500;
+    display: inline-block; background: var(--yellow); color: var(--ink);
+    padding: 9px 20px; border-radius: 30px; font-size: 12px; font-weight: 800;
+    transform: rotate(-2deg); box-shadow: 0 3px 0 #D9A500;
 }
-
 .hero h1 {
-    font-family: 'DM Sans', sans-serif;
-    font-size: clamp(38px, 7vw, 65px);
-    font-weight: 900;
-    line-height: 1.05;
-    letter-spacing: -3px;
-    margin: 25px 0 12px;
-    color: var(--ink);
+    font-size: clamp(38px, 7vw, 64px); font-weight: 900; line-height: 1.05;
+    letter-spacing: -2px; margin: 22px 0 12px; color: var(--ink);
 }
+.hero h1 .blue { color: var(--blue); } .hero h1 .red { color: var(--red); } .hero h1 .yellow { color: #E7AA00; }
+.hero p { color: var(--muted); font-family: 'DM Serif Display', serif; font-size: 17px; margin: 0; }
 
-.hero h1 .blue {color: var(--blue);}
-.hero h1 .red {color: var(--red);}
-.hero h1 .yellow {color: #E7AA00;}
-.hero h1 .green {color: var(--green);}
-
-.hero p {
-    color: var(--muted);
-    font-family: 'DM Serif Display', serif;
-    font-size: 17px;
-    margin: 0;
-}
-
-/* Main card */
 .chat-card {
-    background: var(--paper);
-    border: 1px solid var(--line);
-    border-radius: 25px;
-    padding: 24px;
-    box-shadow: 0 8px 25px rgba(65, 52, 25, 0.06);
-    margin: 0 auto 25px;
+    background: var(--paper); border: 1px solid var(--line); border-radius: 25px;
+    padding: 25px; box-shadow: 0 8px 25px rgba(65, 52, 25, 0.06); margin: 0 auto 25px;
 }
+.section-heading { color: var(--ink); font-size: 23px; font-weight: 800; margin-bottom: 5px; }
+.section-subtitle { font-family: 'DM Serif Display', serif; color: var(--muted); font-size: 15px; margin-bottom: 18px; }
 
-.section-heading {
-    color: var(--ink);
-    font-size: 23px;
-    font-weight: 800;
-    margin-bottom: 5px;
-}
+#chat-window { border: 1px solid var(--line) !important; border-radius: 18px !important; background: #FFFCF4 !important; }
+.message { border-radius: 16px !important; font-size: 14px !important; line-height: 1.7 !important; }
 
-.section-subtitle {
-    font-family: 'DM Serif Display', serif;
-    color: var(--muted);
-    font-size: 15px;
-    margin-bottom: 18px;
-}
-
-/* Chat window */
-#chat-window {
-    border: 1px solid var(--line) !important;
-    border-radius: 18px !important;
-    background: #FFFCF4 !important;
-    padding: 12px !important;
-}
-
-.message {
-    border-radius: 16px !important;
-    font-size: 14px !important;
-    line-height: 1.7 !important;
-}
-
-.user {
-    background: #EAF2FF !important;
-    border: 1px solid #D6E5FF !important;
-}
-
-.bot {
-    background: #FFFFFF !important;
-    border: 1px solid #ECE7DC !important;
-}
-
-/* Input */
 #message-box textarea {
-    background: #FFFFFF !important;
-    border: 1px solid #DAD5C9 !important;
-    border-radius: 14px !important;
-    padding: 15px !important;
-    font-size: 15px !important;
-    box-shadow: none !important;
+    background: #FFFFFF !important; border: 1px solid #DAD5C9 !important;
+    border-radius: 14px !important; padding: 15px !important; font-size: 15px !important; box-shadow: none !important;
 }
+#message-box textarea:focus { border: 2px solid var(--blue) !important; box-shadow: none !important; }
 
-#message-box textarea:focus {
-    border: 2px solid var(--blue) !important;
-    box-shadow: none !important;
-}
+#send-btn { background: var(--blue) !important; color: white !important; border: none !important;
+    border-radius: 13px !important; font-weight: 800 !important; min-height: 48px !important; }
+#send-btn:hover { background: #2869D8 !important; }
+#clear-btn { background: #F4F1E9 !important; color: var(--ink) !important;
+    border: 1px solid var(--line) !important; border-radius: 13px !important; min-height: 45px !important; }
 
-/* Buttons */
-#send-btn {
-    background: var(--blue) !important;
-    color: white !important;
-    border: none !important;
-    border-radius: 13px !important;
-    font-weight: 800 !important;
-    min-height: 48px !important;
-}
+.prompt-btn { background: #F5F8FF !important; color: #2869B8 !important;
+    border: 1px solid #D8E6FF !important; border-radius: 12px !important; font-size: 12px !important; }
+.prompt-btn:hover { background: #EAF2FF !important; }
 
-#send-btn:hover {
-    background: #2869D8 !important;
-}
-
-#clear-btn {
-    background: #F4F1E9 !important;
-    color: var(--ink) !important;
-    border: 1px solid var(--line) !important;
-    border-radius: 13px !important;
-    min-height: 48px !important;
-}
-
-/* Example prompts */
-.prompt-btn {
-    background: #F5F8FF !important;
-    color: #2869B8 !important;
-    border: 1px solid #D8E6FF !important;
-    border-radius: 12px !important;
-    font-size: 12px !important;
-}
-
-.prompt-btn:hover {
-    background: #EAF2FF !important;
-}
-
-/* Information section */
-.info-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 12px;
-    margin-top: 20px;
-}
-
-.info-item {
-    background: #FFFCF4;
-    border: 1px solid var(--line);
-    border-radius: 15px;
-    padding: 15px 10px;
-    text-align: center;
-}
-
-.info-item strong {
-    display: block;
-    font-size: 13px;
-    color: var(--ink);
-    margin-bottom: 5px;
-}
-
-.info-item span {
-    font-size: 11px;
-    color: var(--muted);
-}
-
-.disclaimer {
-    text-align: center;
-    color: var(--muted);
-    font-size: 12px;
-    line-height: 1.7;
-    padding: 15px 5px;
-    font-family: 'DM Serif Display', serif;
-}
+.info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 20px; }
+.info-item { background: #FFFCF4; border: 1px solid var(--line); border-radius: 15px; padding: 17px 10px; text-align: center; }
+.info-item strong { display: block; font-size: 13px; color: var(--ink); margin-bottom: 5px; }
+.info-item span { font-size: 11px; color: var(--muted); }
+.disclaimer { text-align: center; color: var(--muted); font-size: 12px; line-height: 1.7;
+    padding: 20px 5px; font-family: 'DM Serif Display', serif; }
 
 @media (max-width: 600px) {
-    .gradio-container {
-        padding: 10px !important;
-    }
-
-    .chat-card {
-        padding: 15px !important;
-        border-radius: 20px !important;
-    }
-
-    .hero h1 {
-        letter-spacing: -2px;
-    }
-
-    .brand {
-        font-size: 16px;
-    }
-
-    .info-grid {
-        grid-template-columns: 1fr;
-    }
+    .gradio-container { padding: 10px !important; }
+    .chat-card { padding: 15px !important; border-radius: 20px !important; }
+    .hero h1 { letter-spacing: -1px; }
+    .brand { font-size: 16px; }
+    .info-grid { grid-template-columns: 1fr; }
 }
 """
 
@@ -480,45 +319,44 @@ theme = gr.themes.Base(
     secondary_hue="yellow",
     neutral_hue="stone",
     font=["DM Sans", "sans-serif"],
-    font_mono=["monospace"]
 )
 
-def respond(message, history):
-    if not message.strip():
-        yield history
-        return
+# ==========================================
+# 7. HANDLER
+# ==========================================
 
+def respond(message, history):
+    history = history or []
+    if not message or not message.strip():
+        yield history, message
+        return
     updated = history + [
         {"role": "user", "content": message},
-        {"role": "assistant", "content": ""}
+        {"role": "assistant", "content": ""},
     ]
-
+    yield updated, ""
     for answer in chat(message, history):
-        updated[-1]["content"] = answer
-        yield updated
+        updated = updated[:-1] + [{"role": "assistant", "content": answer}]
+        yield updated, ""
 
+# ==========================================
+# 8. APP
+# ==========================================
 
-with gr.Blocks(theme=theme, css=CSS, title="Symptom Checker") as demo:
+with gr.Blocks(title="Symptom Checker") as demo:
 
     gr.HTML("""
         <div class="top-strip"></div>
-
         <div class="brand-row">
             <div class="brand">
-                <span class="brand-icon">
-                    <span class="b">&lt;</span><span class="r">/</span><span class="g">&gt;</span>
-                </span>
+                <span class="brand-icon"><span class="b">&lt;</span><span class="r">/</span><span class="g">&gt;</span></span>
                 Symptom Checker
             </div>
             <div class="status-pill">● STUDENT AI PROJECT</div>
         </div>
-
         <div class="hero">
             <div class="hero-label">YOUR HEALTH, UNDERSTOOD</div>
-            <h1>
-                <span class="blue">Symptom</span><br>
-                <span class="red">Check</span><span class="yellow">er</span>
-            </h1>
+            <h1><span class="blue">Symptom</span><br><span class="red">Check</span><span class="yellow">er</span></h1>
             <p>A simple way to explore what your symptoms might mean.</p>
         </div>
     """)
@@ -527,24 +365,20 @@ with gr.Blocks(theme=theme, css=CSS, title="Symptom Checker") as demo:
 
         gr.HTML("""
             <div class="section-heading">Let's talk about how you feel.</div>
-            <div class="section-subtitle">
-                Describe your symptoms below. I'll help you explore possible conditions.
-            </div>
+            <div class="section-subtitle">Describe your symptoms below. I'll help you explore possible conditions.</div>
         """)
 
         chatbot = gr.Chatbot(
-            label="Conversation",
-            type="messages",
             height=390,
             elem_id="chat-window",
             show_label=False,
             placeholder="""
-            <div style="text-align:center; padding:25px;">
-                <div style="font-size:38px;">🩺</div>
-                <h3 style="color:#252525;">How are you feeling today?</h3>
-                <p style="color:#77736B;">Start by telling me about your symptoms.</p>
-            </div>
-            """
+                <div style="text-align:center; padding:25px;">
+                    <div style="font-size:38px;">🩺</div>
+                    <h3 style="color:#252525;">How are you feeling today?</h3>
+                    <p style="color:#77736B;">Start by telling me about your symptoms.</p>
+                </div>
+            """,
         )
 
         with gr.Row():
@@ -555,86 +389,44 @@ with gr.Blocks(theme=theme, css=CSS, title="Symptom Checker") as demo:
                 max_lines=4,
                 scale=8,
                 elem_id="message-box",
-                container=False
+                container=False,
             )
+            send = gr.Button("Send ↑", elem_id="send-btn", scale=2)
 
-            send = gr.Button(
-                "Send ↑",
-                elem_id="send-btn",
-                scale=2
-            )
-
-        with gr.Row():
-            clear = gr.Button("Clear conversation", elem_id="clear-btn")
+        clear = gr.Button("Clear conversation", elem_id="clear-btn")
 
         gr.HTML("""
-            <div style="margin-top:22px; font-size:13px; font-weight:800; color:#252525;">
+            <div style="margin-top:22px; margin-bottom:10px; font-size:13px; font-weight:800; color:#252525;">
                 TRY ASKING
             </div>
         """)
 
         examples = [
             "I have a fever and a headache",
-            "I am experiencing stomach pain",
+            "I have stomach pain",
             "symptoms of malaria",
-            "I have a cough"
+            "I have a cough",
         ]
-
         with gr.Row():
             for example in examples:
-                gr.Button(
-                    example,
-                    size="sm",
-                    elem_classes=["prompt-btn"]
-                ).click(
-                    lambda x=example: x,
-                    outputs=msg
-                )
+                gr.Button(example, size="sm", elem_classes=["prompt-btn"]).click(
+                    lambda x=example: x, None, msg
+                ).then(respond, [msg, chatbot], [chatbot, msg])
 
     gr.HTML("""
         <div class="info-grid">
-            <div class="info-item">
-                <strong>01 · Describe</strong>
-                <span>Tell us how you feel.</span>
-            </div>
-            <div class="info-item">
-                <strong>02 · Explore</strong>
-                <span>See possible conditions.</span>
-            </div>
-            <div class="info-item">
-                <strong>03 · Learn</strong>
-                <span>Understand your symptoms.</span>
-            </div>
+            <div class="info-item"><strong>01 · Describe</strong><span>Tell me how you feel.</span></div>
+            <div class="info-item"><strong>02 · Explore</strong><span>See possible conditions.</span></div>
+            <div class="info-item"><strong>03 · Learn</strong><span>Understand your symptoms.</span></div>
         </div>
-
         <div class="disclaimer">
             Educational project only. Predictions are not medical diagnoses.
             Always consult a qualified healthcare professional for medical advice.
         </div>
     """)
 
-    msg.submit(
-        respond,
-        inputs=[msg, chatbot],
-        outputs=[chatbot]
-    ).then(
-        lambda: "",
-        outputs=msg
-    )
+    msg.submit(respond, [msg, chatbot], [chatbot, msg])
+    send.click(respond, [msg, chatbot], [chatbot, msg])
+    clear.click(lambda: ([], ""), None, [chatbot, msg])
 
-    send.click(
-        respond,
-        inputs=[msg, chatbot],
-        outputs=[chatbot]
-    ).then(
-        lambda: "",
-        outputs=msg
-    )
-
-    clear.click(
-        lambda: ([], ""),
-        outputs=[chatbot, msg]
-    )
-
-
-demo.queue().launch()
+demo.launch(theme=theme, css=CSS)
