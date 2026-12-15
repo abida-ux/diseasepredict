@@ -835,8 +835,6 @@ def respond(message, history):
 # ==========================================
 
 with gr.Blocks(
-    theme=theme,
-    css=CSS,
     title="Symptom Checker"
 ) as demo:
 
@@ -918,7 +916,6 @@ with gr.Blocks(
         # This prevents Gradio from displaying raw HTML as code.
 
         chatbot = gr.Chatbot(
-            type="messages",
             height=380,
             elem_id="chat-window",
             show_label=False,
@@ -1037,4 +1034,7 @@ with gr.Blocks(
 # ==========================================
 # 11. LAUNCH
 # ==========================================
-demo.queue().launch()
+demo.queue().launch(
+    theme=theme,
+    css=CSS
+)
