@@ -2,10 +2,15 @@ import json
 import joblib
 import numpy as np
 import gradio as gr
+import spaces
 
 model = joblib.load("model.pkl")
 with open("symptoms.json") as f:
     symptoms = json.load(f)
+
+@spaces.GPU
+def gpu_placeholder():
+    return 0
 
 def predict(selected):
     if not selected:
