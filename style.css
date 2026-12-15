@@ -1,438 +1,512 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&family=DM+Serif+Display&display=swap');
+/* ==========================================
+   SYMPTOM CHECKER
+   Premium Medical Consultation UI
+   Minimal | Elegant | Responsive
+========================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-    --cream: #FFF9E9;
+    --bg: #F6F7F5;
     --white: #FFFFFF;
-    --ink: #252525;
-    --muted: #77736B;
-    --blue: #4285F4;
-    --red: #EA4335;
-    --yellow: #FABB05;
-    --green: #34A853;
-    --line: #E9E2D2;
+    --green: #426B59;
+    --green-dark: #345645;
+    --green-light: #EAF1EC;
+    --text: #242C27;
+    --muted: #818A83;
+    --border: #E7EAE6;
+    --soft: #F8F9F7;
 }
 
 /* GLOBAL */
 
 * {
-    box-sizing: border-box !important;
+    box-sizing: border-box;
+    font-family: 'DM Sans', sans-serif !important;
 }
 
-html,
 body {
-    margin: 0 !important;
-    padding: 0 !important;
-    width: 100% !important;
-    max-width: 100% !important;
-    overflow-x: hidden !important;
-    background: var(--cream) !important;
+    background: var(--bg) !important;
 }
 
 .gradio-container {
-    width: 100% !important;
-    max-width: 760px !important;
-    min-width: 0 !important;
-    margin: 0 auto !important;
-    padding: 16px !important;
-    background: var(--cream) !important;
-    color: var(--ink) !important;
-    font-family: 'DM Sans', sans-serif !important;
-    overflow-x: hidden !important;
-}
-
-.gradio-container,
-.gradio-container p,
-.gradio-container h1,
-.gradio-container h2,
-.gradio-container h3,
-.gradio-container label {
-    color: var(--ink) !important;
+    max-width: 1100px !important;
+    margin: auto !important;
+    padding: 0 28px 40px !important;
+    background: var(--bg) !important;
+    color: var(--text) !important;
 }
 
 footer {
     display: none !important;
 }
 
-/* TOP COLOUR STRIP */
+/* REMOVE OLD DECORATIONS */
 
 .top-strip {
-    width: 100%;
-    height: 7px;
-    display: flex;
-    border-radius: 10px;
-    overflow: hidden;
-    margin-bottom: 25px;
+    display: none !important;
 }
 
-.top-strip span {
-    display: block;
-    width: 25%;
-}
-
-.top-blue {
-    background: var(--blue);
-}
-
-.top-red {
-    background: var(--red);
-}
-
-.top-yellow {
-    background: var(--yellow);
-}
-
-.top-green {
-    background: var(--green);
-}
-
-/* BRAND HEADER */
+/* ==========================================
+   BRAND HEADER
+========================================== */
 
 .brand-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    width: 100%;
-    margin-bottom: 35px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--border);
 }
 
 .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-size: 18px;
-    font-weight: 800;
-    color: var(--ink) !important;
+    gap: 12px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: -0.4px;
 }
 
 .brand-icon {
-    font-size: 27px;
-    font-weight: 900;
-    letter-spacing: -5px;
-}
-
-.brand-icon .b {
-    color: var(--blue);
-}
-
-.brand-icon .r {
-    color: var(--red);
-}
-
-.brand-icon .g {
-    color: var(--green);
-}
-
-.status-pill {
-    background: #FFF0B9;
-    color: #795900 !important;
-    padding: 8px 12px;
-    border-radius: 30px;
-    font-size: 10px;
-    font-weight: 800;
-    white-space: nowrap;
-}
-
-/* HERO SECTION */
-
-.hero {
-    width: 100%;
-    text-align: center;
-    padding: 15px 5px 30px;
-}
-
-.hero-label {
-    display: inline-block;
-    background: var(--yellow);
-    color: var(--ink) !important;
-    padding: 10px 20px;
-    border-radius: 30px;
-    font-size: 11px;
-    font-weight: 800;
-    box-shadow: 0 3px 0 #D9A500;
-}
-
-.hero h1 {
-    font-family: 'DM Sans', sans-serif !important;
-    font-size: clamp(40px, 9vw, 64px);
-    font-weight: 900 !important;
-    line-height: 1.05;
-    letter-spacing: -2px;
-    margin: 24px 0 12px;
-    color: var(--ink) !important;
-}
-
-.hero h1 .blue {
-    color: var(--blue) !important;
-}
-
-.hero h1 .red {
-    color: var(--red) !important;
-}
-
-.hero-description {
-    font-family: 'DM Serif Display', serif;
-    font-size: 16px;
-    line-height: 1.6;
-    color: var(--muted) !important;
-}
-
-/* MAIN CHAT CARD */
-
-.chat-card {
-    width: 100% !important;
-    min-width: 0 !important;
-    background: var(--white) !important;
-    border: 1px solid var(--line) !important;
-    border-radius: 23px !important;
-    padding: 20px !important;
-    box-shadow: 0 8px 25px rgba(65, 52, 25, 0.06);
-    margin-bottom: 22px !important;
-}
-
-.section-heading {
-    color: var(--ink) !important;
-    font-size: 22px;
-    font-weight: 800;
-    line-height: 1.3;
-    margin-bottom: 7px;
-}
-
-.section-subtitle {
-    color: var(--muted) !important;
-    font-family: 'DM Serif Display', serif;
-    font-size: 14px;
-    line-height: 1.6;
-    margin-bottom: 18px;
-}
-
-/* WELCOME PANEL */
-
-.welcome-panel {
-    background: #FFFCF4;
-    border: 1px solid var(--line);
-    border-radius: 17px;
-    padding: 17px;
-    display: flex;
-    align-items: center;
-    gap: 13px;
-    margin-bottom: 15px;
-}
-
-.welcome-icon {
-    width: 44px;
-    height: 44px;
-    min-width: 44px;
-    background: #EAF2FF;
-    color: var(--blue);
-    border-radius: 14px;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--green);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 25px;
-    font-weight: 600;
+    font-size: 16px;
+}
+
+.brand-icon span {
+    color: white !important;
+}
+
+.status-pill {
+    padding: 8px 12px;
+    background: var(--green-light);
+    color: var(--green-dark);
+    border-radius: 5px;
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+/* ==========================================
+   HERO
+========================================== */
+
+.hero {
+    max-width: 650px;
+    padding: 42px 0 30px;
+}
+
+.hero-label {
+    color: var(--green);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.8px;
+    margin-bottom: 14px;
+}
+
+.hero h1 {
+    font-size: clamp(42px, 6vw, 64px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -3px;
+    margin: 0;
+    color: var(--text);
+}
+
+.hero h1 .blue {
+    color: var(--text) !important;
+}
+
+.hero h1 .red {
+    color: var(--green) !important;
+}
+
+.hero-description {
+    max-width: 420px;
+    margin-top: 15px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: var(--muted);
+}
+
+/* ==========================================
+   CONSULTATION PANEL
+========================================== */
+
+.chat-card {
+    background: var(--white) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 15px !important;
+    padding: 28px !important;
+    box-shadow: 0 5px 25px rgba(32, 45, 37, 0.035) !important;
+    gap: 17px !important;
+}
+
+/* SECTION TITLES */
+
+.section-heading {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.6px;
+    color: var(--text);
+}
+
+.section-subtitle {
+    font-size: 12px;
+    line-height: 1.8;
+    color: var(--muted);
+    margin-top: 5px;
+}
+
+/* ==========================================
+   WELCOME MESSAGE
+========================================== */
+
+.welcome-panel {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    background: var(--green-light);
+    border: 1px solid #E0EAE2;
+    border-radius: 10px;
+    padding: 16px;
+    margin: 5px 0;
+}
+
+.welcome-icon {
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    border-radius: 10px;
+    background: var(--green);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
 }
 
 .welcome-panel strong {
     display: block;
-    font-size: 14px;
-    color: var(--ink) !important;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 700;
     margin-bottom: 4px;
 }
 
 .welcome-panel p {
     margin: 0;
-    font-size: 12px;
-    line-height: 1.5;
-    color: var(--muted) !important;
+    color: #68756C;
+    font-size: 11px;
+    line-height: 1.7;
 }
 
-/* CHAT WINDOW */
+/* ==========================================
+   CHAT WINDOW
+========================================== */
 
 #chat-window {
-    width: 100% !important;
-    min-width: 0 !important;
-    background: #FFFCF4 !important;
-    border: 1px solid var(--line) !important;
-    border-radius: 17px !important;
-    overflow: hidden !important;
-    padding: 8px !important;
+    background: var(--soft) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 11px !important;
+    padding: 15px !important;
+    min-height: 380px !important;
 }
 
 #chat-window .message {
-    border-radius: 15px !important;
-    font-size: 14px !important;
-    line-height: 1.65 !important;
-    overflow-wrap: anywhere !important;
+    border-radius: 12px !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: none !important;
+    padding: 13px 16px !important;
+    font-size: 13px !important;
+    line-height: 1.8 !important;
+    max-width: 88%;
 }
 
-/* MESSAGE INPUT */
+#chat-window .message.user {
+    background: var(--green) !important;
+    color: white !important;
+    border-color: var(--green) !important;
+}
+
+#chat-window .message.bot {
+    background: white !important;
+    color: var(--text) !important;
+}
+
+#chat-window p {
+    line-height: 1.8 !important;
+}
+
+#chat-window strong {
+    font-weight: 700;
+}
+
+/* ==========================================
+   MESSAGE INPUT
+========================================== */
 
 #message-box {
-    width: 100% !important;
-    min-width: 0 !important;
+    background: white !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 11px !important;
+    transition: all 0.2s ease !important;
+}
+
+#message-box:focus-within {
+    border-color: var(--green) !important;
+    box-shadow: 0 0 0 3px rgba(66, 107, 89, 0.08) !important;
 }
 
 #message-box textarea {
-    background: var(--white) !important;
-    color: var(--ink) !important;
-    border: 1px solid #DAD5C9 !important;
-    border-radius: 14px !important;
-    padding: 14px !important;
-    font-family: 'DM Sans', sans-serif !important;
-    font-size: 14px !important;
-    box-shadow: none !important;
+    background: transparent !important;
+    color: var(--text) !important;
+    font-size: 13px !important;
+    padding: 13px !important;
 }
 
 #message-box textarea::placeholder {
-    color: #99938A !important;
-    opacity: 1 !important;
+    color: #A2AAA3 !important;
 }
 
-#message-box textarea:focus {
-    border: 2px solid var(--blue) !important;
-    outline: none !important;
-}
-
-/* SEND BUTTON */
+/* ==========================================
+   SEND BUTTON
+========================================== */
 
 #send-btn {
-    background: var(--blue) !important;
+    background: var(--green) !important;
     color: white !important;
     border: none !important;
-    border-radius: 13px !important;
-    font-size: 14px !important;
-    font-weight: 800 !important;
-    min-height: 48px !important;
+    border-radius: 10px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    transition: all 0.2s ease !important;
 }
 
 #send-btn:hover {
-    background: #2869D8 !important;
+    background: var(--green-dark) !important;
+    transform: translateY(-1px);
 }
 
-/* CLEAR BUTTON */
+/* ==========================================
+   CLEAR BUTTON
+========================================== */
 
 #clear-btn {
-    width: 100% !important;
-    background: #F4F1E9 !important;
-    color: var(--ink) !important;
-    border: 1px solid var(--line) !important;
-    border-radius: 13px !important;
-    min-height: 44px !important;
-    font-weight: 700 !important;
+    background: transparent !important;
+    border: none !important;
+    color: var(--muted) !important;
+    font-size: 11px !important;
+    font-weight: 600 !important;
+    box-shadow: none !important;
+    width: auto !important;
+    margin-left: auto !important;
 }
 
-/* EXAMPLE PROMPTS */
+#clear-btn:hover {
+    color: var(--green) !important;
+    background: transparent !important;
+}
+
+/* ==========================================
+   QUICK PROMPTS
+========================================== */
+
+.try-label {
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    margin-top: 8px;
+}
 
 .prompt-btn {
-    background: #F5F8FF !important;
-    color: #2869B8 !important;
-    border: 1px solid #D8E6FF !important;
-    border-radius: 12px !important;
-    font-size: 12px !important;
-    min-width: 0 !important;
+    background: white !important;
+    color: #66736A !important;
+    border: 1px solid var(--border) !important;
+    border-radius: 8px !important;
+    font-size: 11px !important;
+    font-weight: 500 !important;
+    transition: all 0.2s ease !important;
 }
 
 .prompt-btn:hover {
-    background: #EAF2FF !important;
+    background: var(--green-light) !important;
+    color: var(--green-dark) !important;
+    border-color: #B9CCBF !important;
 }
 
-.try-label {
-    font-size: 12px;
-    font-weight: 800;
-    color: var(--ink);
-    margin: 20px 0 10px;
-}
-
-/* INFORMATION CARDS */
+/* ==========================================
+   INFORMATION CARDS
+========================================== */
 
 .info-grid {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 10px;
-    width: 100%;
-    margin-top: 18px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-top: 28px;
 }
 
 .info-item {
-    min-width: 0;
-    background: #FFFCF4;
-    border: 1px solid var(--line);
-    border-radius: 15px;
-    padding: 15px 8px;
-    text-align: center;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    transition: border 0.2s ease;
+}
+
+.info-item:hover {
+    border-color: #C5D3C9;
 }
 
 .info-item strong {
     display: block;
-    font-size: 12px;
-    color: var(--ink) !important;
-    margin-bottom: 5px;
+    color: var(--green);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 8px;
 }
 
 .info-item span {
-    display: block;
-    font-size: 10px;
-    line-height: 1.5;
-    color: var(--muted) !important;
-}
-
-/* DISCLAIMER */
-
-.disclaimer {
-    text-align: center;
-    color: var(--muted) !important;
+    color: var(--muted);
     font-size: 11px;
     line-height: 1.7;
-    padding: 20px 5px;
-    font-family: 'DM Serif Display', serif;
 }
 
-/* MOBILE RESPONSIVENESS */
+/* ==========================================
+   DISCLAIMER
+========================================== */
 
-@media (max-width: 600px) {
+.disclaimer {
+    margin-top: 28px;
+    padding: 18px 10px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 10px;
+    line-height: 1.8;
+    text-align: center;
+}
+
+/* ==========================================
+   GENERAL GRADIO CLEANUP
+========================================== */
+
+.gradio-container button {
+    box-shadow: none !important;
+}
+
+.gradio-container button:focus-visible {
+    outline: 2px solid var(--green) !important;
+    outline-offset: 3px !important;
+}
+
+.gradio-container input,
+.gradio-container textarea {
+    font-family: 'DM Sans', sans-serif !important;
+}
+
+/* ==========================================
+   RESPONSIVE MOBILE DESIGN
+========================================== */
+
+@media (max-width: 650px) {
 
     .gradio-container {
-        padding: 12px !important;
+        padding: 0 13px 25px !important;
+    }
+
+    .brand-row {
+        padding: 17px 0;
     }
 
     .brand {
-        font-size: 15px;
+        font-size: 14px;
+    }
+
+    .brand-icon {
+        width: 32px;
+        height: 32px;
     }
 
     .status-pill {
-        font-size: 9px;
+        font-size: 8px;
         padding: 7px 9px;
     }
 
+    .hero {
+        padding: 35px 0 25px;
+    }
+
     .hero h1 {
-        font-size: 43px;
-        letter-spacing: -2px;
+        font-size: 48px;
+        letter-spacing: -2.5px;
+    }
+
+    .hero-description {
+        font-size: 12px;
     }
 
     .chat-card {
-        padding: 15px !important;
-        border-radius: 19px !important;
+        padding: 16px !important;
+        border-radius: 12px !important;
     }
 
     .section-heading {
-        font-size: 20px;
+        font-size: 18px;
+    }
+
+    #chat-window {
+        min-height: 340px !important;
+        padding: 9px !important;
+    }
+
+    #chat-window .message {
+        max-width: 95%;
+        font-size: 12px !important;
+    }
+
+    .welcome-panel {
+        padding: 13px;
     }
 
     .info-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 7px;
+        grid-template-columns: 1fr;
+        gap: 9px;
+        margin-top: 20px;
     }
 
     .info-item {
-        padding: 13px 5px;
+        padding: 15px;
     }
 
     .info-item strong {
-        font-size: 10px;
+        margin-bottom: 4px;
     }
 
-    .info-item span {
+    .disclaimer {
         font-size: 9px;
+    }
+}
+
+@media (max-width: 380px) {
+
+    .hero h1 {
+        font-size: 42px;
+    }
+
+    .status-pill {
+        font-size: 7px;
+    }
+
+    .prompt-btn {
+        font-size: 9px !important;
     }
 }
