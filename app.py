@@ -525,16 +525,14 @@ with gr.Blocks(title="Health Assistant", elem_id="app-shell") as demo:
                         </div>
                     </div>
                 """)
-
-            chatbot = gr.Chatbot(
-                height=520,
-                elem_id="chat-window",
-                show_label=False,
-                show_copy_button=True,
-                placeholder="Your conversation will appear here.",
-                bubble_full_width=False,
-                visible=False
-            )
+                chatbot = gr.Chatbot(
+    height=520,
+    elem_id="chat-window",
+    show_label=False,
+    placeholder="Your conversation will appear here.",
+    bubble_full_width=False,
+    visible=False
+)
 
             with gr.Column(elem_id="composer-area"):
 
