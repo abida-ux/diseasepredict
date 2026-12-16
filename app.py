@@ -1,3 +1,4 @@
+
 import json
 import re
 import difflib
@@ -392,29 +393,26 @@ CSS = CSS_PATH.read_text(encoding="utf-8")
 
 # ==========================================
 # 8. GRADIO THEME
-# Gradio 6: theme and CSS go into launch()
 # ==========================================
 
 theme = gr.themes.Soft(
-    primary_hue="blue",
-    secondary_hue="yellow",
+    primary_hue="orange",
+    secondary_hue="amber",
     neutral_hue="stone",
-    font=["DM Sans", "sans-serif"],
+    font=["Plus Jakarta Sans", "sans-serif"],
     font_mono=["monospace"]
 )
 
 
 # ==========================================
 # 9. CHAT RESPONSE HANDLER
-# Gradio 6 uses message dictionaries by default.
-# Do not pass type="messages" to gr.Chatbot().
 # ==========================================
 
 def respond(message, history):
     history = history or []
 
     if not message or not message.strip():
-        yield history
+        yield history, gr.update()
         return
 
     updated_history = history + [
@@ -424,194 +422,173 @@ def respond(message, history):
 
     for answer in chat(message, history):
         updated_history[-1]["content"] = answer
-        yield updated_history
+
+        yield (
+            gr.update(value=updated_history, visible=True),
+            gr.update(visible=False)
+        )
 
 
 # ==========================================
 # 10. BUILD INTERFACE
 # ==========================================
 
-with gr.Blocks(title="Symptom Checker") as demo:
+with gr.Blocks(title="Health Assistant", elem_id="app-shell") as demo:
 
-    gr.HTML("""
-        <div class="top-strip">
-            <span class="top-blue"></span>
-            <span class="top-red"></span>
-            <span class="top-yellow"></span>
-            <span class="top-green"></span>
-        </div>
+    with gr.Row(elem_id="app-layout", equal_height=True):
 
-        <div class="brand-row">
-            <div class="brand">
-                <span class="brand-icon">
-                    <span class="b">&lt;</span><span class="r">/</span><span class="g">&gt;</span>
-                </span>
-                <span>Symptom Checker</span>
-            </div>
+        # LEFT SIDEBAR
+        with gr.Column(elem_id="sidebar", scale=0, min_width=260):
 
-            <div class="status-pill">STUDENT AI PROJECT</div>
-        </div>
-
-        <div class="hero">
-            <div class="hero-label">YOUR HEALTH, UNDERSTOOD</div>
-
-            <h1>
-                <span class="blue">Symptom</span><br>
-                <span class="red">Checker</span>
-            </h1>
-
-            <div class="hero-description">
-                A simple way to explore what your symptoms might mean.
-            </div>
-        </div>
-    """)
-
-    with gr.Column(elem_classes=["chat-card"]):
-
-        gr.HTML("""
-            <div class="section-heading">
-                Let's talk about how you feel.
-            </div>
-
-            <div class="section-subtitle">
-                Describe your symptoms below.
-                I'll help you explore possible conditions.
-            </div>
-
-            <div class="welcome-panel">
-                <div class="welcome-icon">+</div>
-                <div>
-                    <strong>Welcome to Symptom Checker</strong>
-                    <p>
-                        Tell me what you're experiencing.
-                        You can mention one symptom or several.
-                    </p>
+            gr.HTML("""
+                <div class="sidebar-brand">
+                    <div class="brand-mark">
+                        <span>♥</span>
+                        <i>⌁</i>
+                    </div>
+                    <div class="brand-copy">
+                        <strong>Health Assistant</strong>
+                        <small>Your AI Health Companion</small>
+                    </div>
                 </div>
-            </div>
-        """)
+            """)
 
-        # Gradio 6 compatibility:
-        # No type="messages" parameter.
-        chatbot = gr.Chatbot(
-            height=380,
-            elem_id="chat-window",
-            show_label=False,
-            placeholder="Your conversation will appear here."
-        )
+            new_chat = gr.Button(
+                "＋  New Chat",
+                elem_id="new-chat-btn"
+            )
 
-        with gr.Row(equal_height=True):
+            gr.HTML('<div class="sidebar-section-label">RECENT CHATS</div>')
 
-            msg = gr.Textbox(
-                placeholder="Describe how you are feeling...",
+            gr.HTML("""
+                <div class="history-placeholder">
+                    <div class="history-icon">◷</div>
+                    <div>
+                        <strong>Your conversations</strong>
+                        <small>Your recent chats will appear here.</small>
+                    </div>
+                </div>
+                <div class="sidebar-divider"></div>
+                <div class="sidebar-link">ⓘ &nbsp; About</div>
+                <div class="sidebar-link">◇ &nbsp; Disclaimer</div>
+            """)
+
+            gr.HTML("""
+                <div class="sidebar-bottom-card">
+                    <div class="mini-heart">♥</div>
+                    <div>
+                        <strong>Your health matters</strong>
+                        <small>Get informed. Stay healthy.</small>
+                    </div>
+                </div>
+            """)
+
+        # MAIN CHAT AREA
+        with gr.Column(elem_id="main-panel", scale=1):
+
+            with gr.Row(elem_id="topbar"):
+                gr.HTML("""
+                    <div class="mobile-brand">
+                        <span class="mobile-brand-mark">♥</span>
+                        <strong>Health Assistant</strong>
+                    </div>
+                """)
+
+                gr.HTML("""
+                    <div class="online-pill">
+                        <span></span> Online
+                    </div>
+                """)
+
+            welcome = gr.Column(elem_id="welcome-screen")
+
+            with welcome:
+                gr.HTML("""
+                    <div class="welcome-content">
+                        <div class="welcome-orb">
+                            <div class="welcome-heart">♥<span>⌁</span></div>
+                        </div>
+
+                        <div class="welcome-title">
+                            How can I help <em>you</em> today?
+                        </div>
+
+                        <p class="welcome-subtitle">
+                            Describe your symptoms and let's understand them together.
+                        </p>
+
+                        <div class="suggestion-row">
+                            <span class="suggestion-chip">♨ &nbsp; Fever</span>
+                            <span class="suggestion-chip">⌕ &nbsp; Headache</span>
+                            <span class="suggestion-chip">▣ &nbsp; Fatigue</span>
+                            <span class="suggestion-chip">＋ &nbsp; Other symptoms</span>
+                        </div>
+                    </div>
+                """)
+
+            chatbot = gr.Chatbot(
+                height=520,
+                elem_id="chat-window",
                 show_label=False,
-                lines=2,
-                max_lines=4,
-                scale=8,
-                elem_id="message-box",
-                container=False
+                show_copy_button=True,
+                placeholder="Your conversation will appear here.",
+                bubble_full_width=False,
+                visible=False
             )
 
-            send = gr.Button(
-                "Send ↑",
-                elem_id="send-btn",
-                scale=2
-            )
+            with gr.Column(elem_id="composer-area"):
 
-        clear = gr.Button(
-            "Clear conversation",
-            elem_id="clear-btn"
-        )
+                with gr.Row(elem_id="composer-row", equal_height=True):
 
-        gr.HTML('<div class="try-label">TRY ASKING</div>')
+                    msg = gr.Textbox(
+                        placeholder="Describe your symptoms...",
+                        show_label=False,
+                        lines=1,
+                        max_lines=4,
+                        scale=8,
+                        elem_id="message-box",
+                        container=False
+                    )
 
-        examples = [
-            "I have a fever and a headache",
-            "I am experiencing stomach pain",
-            "symptoms of malaria",
-            "I have a cough"
-        ]
+                    send = gr.Button(
+                        "↑",
+                        elem_id="send-btn",
+                        scale=0,
+                        min_width=58
+                    )
 
-        with gr.Row():
+                gr.HTML("""
+                    <div class="medical-note">
+                        ⓘ &nbsp; AI predictions are not a substitute for professional medical advice.
+                    </div>
+                """)
 
-            gr.Button(
-                examples[0],
-                size="sm",
-                elem_classes=["prompt-btn"]
-            ).click(lambda: examples[0], outputs=msg)
-
-            gr.Button(
-                examples[1],
-                size="sm",
-                elem_classes=["prompt-btn"]
-            ).click(lambda: examples[1], outputs=msg)
-
-        with gr.Row():
-
-            gr.Button(
-                examples[2],
-                size="sm",
-                elem_classes=["prompt-btn"]
-            ).click(lambda: examples[2], outputs=msg)
-
-            gr.Button(
-                examples[3],
-                size="sm",
-                elem_classes=["prompt-btn"]
-            ).click(lambda: examples[3], outputs=msg)
-
-    gr.HTML("""
-        <div class="info-grid">
-            <div class="info-item">
-                <strong>01 · DESCRIBE</strong>
-                <span>Tell us how you feel.</span>
-            </div>
-
-            <div class="info-item">
-                <strong>02 · EXPLORE</strong>
-                <span>See possible conditions.</span>
-            </div>
-
-            <div class="info-item">
-                <strong>03 · LEARN</strong>
-                <span>Understand your symptoms.</span>
-            </div>
-        </div>
-
-        <div class="disclaimer">
-            Educational project only. Predictions are not medical diagnoses.
-            Always consult a qualified healthcare professional for medical advice.
-        </div>
-    """)
-
-    # Event handlers
-
+    # Send message
     msg.submit(
         respond,
         inputs=[msg, chatbot],
-        outputs=chatbot
-    ).then(
-        lambda: "",
-        outputs=msg
-    )
+        outputs=[chatbot, welcome]
+    ).then(lambda: "", outputs=msg)
 
     send.click(
         respond,
         inputs=[msg, chatbot],
-        outputs=chatbot
-    ).then(
-        lambda: "",
-        outputs=msg
-    )
+        outputs=[chatbot, welcome]
+    ).then(lambda: "", outputs=msg)
 
-    clear.click(
-        lambda: ([], ""),
-        outputs=[chatbot, msg]
+    # New Chat
+    new_chat.click(
+        lambda: (
+            gr.update(value=[], visible=False),
+            "",
+            gr.update(visible=True)
+        ),
+        outputs=[chatbot, msg, welcome]
     )
 
 
 # ==========================================
 # 11. LAUNCH
-# Gradio 6: theme and CSS belong here.
 # ==========================================
 
 demo.queue().launch(
