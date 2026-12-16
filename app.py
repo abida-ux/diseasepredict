@@ -9,6 +9,7 @@ from pathlib import Path
 import joblib
 import numpy as np
 import gradio as gr
+from merged_classifier import MergedBernoulliNB
 
 
 # ==========================================
@@ -17,9 +18,9 @@ import gradio as gr
 
 BASE_DIR = Path(__file__).parent
 
-model = joblib.load(BASE_DIR / "model.pkl")
+model: MergedBernoulliNB = joblib.load(BASE_DIR / "model_merged.pkl")
 
-with open(BASE_DIR / "symptoms.json", "r", encoding="utf-8") as f:
+with open(BASE_DIR / "symptoms_merged.json", "r", encoding="utf-8") as f:
     symptoms = json.load(f)
 
 try:
@@ -327,19 +328,20 @@ def build_reply(text, history):
         + "\n\n"
     )
 
-    reply += "**Most likely conditions:**\n"
+    reply += "**Possible conditions (experimental model scores):**\n"
 
     for index in top_predictions:
         reply += (
             f"- {model.classes_[index]} "
-            f"({probabilities[index] * 100:.0f}%)\n"
+            f"({probabilities[index] * 100:.0f}% model score)\n"
         )
 
     if len(found_symptoms) < 3:
         reply += "\nTell me more symptoms for a better prediction."
 
     reply += (
-        "\n\n*School ML project, not medical advice. "
+        "\n\n*Experimental scores are not calibrated medical probabilities "
+        "or medical advice. "
         "See a doctor for any health concern.*"
     )
 
@@ -472,6 +474,11 @@ with gr.Blocks(
                 </div>
             """)
 
+            mobile_nav_close = gr.Button(
+                "Close navigation",
+                elem_id="mobile-nav-close"
+            )
+
             new_chat = gr.Button(
                 "＋  New Chat",
                 elem_id="new-chat-btn"
@@ -508,6 +515,13 @@ with gr.Blocks(
         with gr.Column(elem_id="main-panel", scale=1):
 
             with gr.Row(elem_id="topbar"):
+
+                mobile_menu = gr.Checkbox(
+                    label="Open navigation",
+                    value=False,
+                    interactive=True,
+                    elem_id="mobile-nav-toggle"
+                )
 
                 gr.HTML("""
                     <div class="mobile-brand">
@@ -612,10 +626,17 @@ with gr.Blocks(
         fn=lambda: (
             gr.update(value=[], visible=False),
             gr.update(visible=True),
-            ""
+            "",
+            False
         ),
         inputs=[],
-        outputs=[chatbot, welcome, msg]
+        outputs=[chatbot, welcome, msg, mobile_menu]
+    )
+
+    mobile_nav_close.click(
+        fn=lambda: False,
+        inputs=[],
+        outputs=[mobile_menu]
     )
 
 
