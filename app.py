@@ -357,24 +357,25 @@ def build_reply(text, history):
 
 def chat(message, history):
     text = get_text(message).strip()
-    history = history or []
 
     if not text:
-        yield ""
-        return
+        return ""
 
-    for index in range(6):
-        yield "Analyzing" + "." * (index % 3 + 1)
+    # Short analyzing animation
+    for index in range(3):
+        yield "Analyzing" + "." * (index + 1)
         time.sleep(0.25)
 
+    # Generate actual response
     reply = build_reply(text, history)
 
+    # Stream response
     output = ""
 
     for word in reply.split(" "):
         output += word + " "
         yield output
-        time.sleep(0.02)
+        time.sleep(0.01)
 
 
 # ==========================================
@@ -412,7 +413,7 @@ def respond(message, history):
     history = history or []
 
     if not message or not message.strip():
-        yield history, gr.update()
+        yield history, gr.update(visible=True)
         return
 
     updated_history = history + [
@@ -420,13 +421,27 @@ def respond(message, history):
         {"role": "assistant", "content": ""}
     ]
 
-    for answer in chat(message, history):
-        updated_history[-1]["content"] = answer
+    # Hide welcome screen and show chatbot
+    yield updated_history, gr.update(visible=False)
 
-        yield (
-            gr.update(value=updated_history, visible=True),
-            gr.update(visible=False)
+    try:
+        for answer in chat(message, history):
+            updated_history[-1]["content"] = answer
+
+            yield (
+                updated_history,
+                gr.update(visible=False)
+            )
+
+    except Exception as e:
+        print("CHAT ERROR:", repr(e))
+
+        updated_history[-1]["content"] = (
+            "Sorry, something went wrong while processing your message. "
+            "Please try again."
         )
+
+        yield updated_history, gr.update(visible=False)
 
 
 # ==========================================
@@ -487,6 +502,7 @@ with gr.Blocks(title="Health Assistant", elem_id="app-shell") as demo:
         with gr.Column(elem_id="main-panel", scale=1):
 
             with gr.Row(elem_id="topbar"):
+
                 gr.HTML("""
                     <div class="mobile-brand">
                         <span class="mobile-brand-mark">♥</span>
@@ -500,6 +516,7 @@ with gr.Blocks(title="Health Assistant", elem_id="app-shell") as demo:
                     </div>
                 """)
 
+            # WELCOME SCREEN
             welcome = gr.Column(elem_id="welcome-screen")
 
             with welcome:
@@ -525,14 +542,17 @@ with gr.Blocks(title="Health Assistant", elem_id="app-shell") as demo:
                         </div>
                     </div>
                 """)
-                chatbot = gr.Chatbot(
-    height=520,
-    elem_id="chat-window",
-    show_label=False,
-    placeholder="Your conversation will appear here.",
-    visible=False
-)
 
+            # CHATBOT IS OUTSIDE WELCOME SCREEN
+            chatbot = gr.Chatbot(
+                height=520,
+                elem_id="chat-window",
+                show_label=False,
+                placeholder="Your conversation will appear here.",
+                visible=False
+            )
+
+            # MESSAGE COMPOSER
             with gr.Column(elem_id="composer-area"):
 
                 with gr.Row(elem_id="composer-row", equal_height=True):
@@ -560,20 +580,29 @@ with gr.Blocks(title="Health Assistant", elem_id="app-shell") as demo:
                     </div>
                 """)
 
-    # Send message
+    # ==========================================
+    # EVENT HANDLERS
+    # ==========================================
+
     msg.submit(
         respond,
         inputs=[msg, chatbot],
         outputs=[chatbot, welcome]
-    ).then(lambda: "", outputs=msg)
+    ).then(
+        lambda: "",
+        outputs=msg
+    )
 
     send.click(
         respond,
         inputs=[msg, chatbot],
         outputs=[chatbot, welcome]
-    ).then(lambda: "", outputs=msg)
+    ).then(
+        lambda: "",
+        outputs=msg
+    )
 
-    # New Chat
+    # NEW CHAT
     new_chat.click(
         lambda: (
             gr.update(value=[], visible=False),
