@@ -1,27 +1,43 @@
 
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
 
-/* ==========================================
-   1. YOUR ORIGINAL COLOUR PALETTE
-========================================== */
+/* =========================================
+   1. DESIGN SYSTEM
+========================================= */
 
 :root {
-    --sage: #E9ECDC;
-    --mist: #F2F5F7;
-    --ink: #1D2530;
-    --muted: #8B919B;
-    --orange: #F7B955;
-    --orange-deep: #EE9A4D;
-    --coral: #E9825A;
-    --night: #15202B;
-    --white: #FFFFFF;
-    --line: rgba(29, 37, 48, 0.08);
+    --bg: #F7F9F7;
+    --surface: #FFFFFF;
+    --surface-soft: #F0F4F1;
+
+    --primary: #176B50;
+    --primary-dark: #10543E;
+    --primary-light: #E6F1EB;
+
+    --text: #182720;
+    --text-secondary: #53645A;
+    --text-muted: #78877E;
+
+    --border: #DFE7E1;
+    --border-strong: #CBD8CF;
+
+    --user-bg: #E6F1EB;
+    --assistant-bg: #FFFFFF;
+
+    --danger: #B84040;
+    --success: #21845A;
+
+    --radius: 14px;
+    --shadow: 0 3px 14px rgba(24, 39, 32, 0.045);
 }
 
+/* =========================================
+   2. GLOBAL RESET
+========================================= */
 
-/* ==========================================
-   2. GLOBAL STYLING
-========================================== */
+* {
+    box-sizing: border-box;
+}
 
 html,
 body,
@@ -31,9 +47,15 @@ body,
     width: 100% !important;
     max-width: 100% !important;
     min-height: 100vh !important;
-    background: var(--mist) !important;
-    color: var(--ink) !important;
-    font-family: 'Plus Jakarta Sans', sans-serif !important;
+
+    background: var(--bg) !important;
+    color: var(--text) !important;
+
+    font-family: 'DM Sans', sans-serif !important;
+}
+
+body {
+    overflow-x: hidden !important;
 }
 
 .gradio-container {
@@ -46,272 +68,252 @@ body,
 #app-shell > .main {
     width: 100% !important;
     max-width: none !important;
-    min-height: 100vh !important;
     margin: 0 !important;
     padding: 0 !important;
-    background: var(--mist) !important;
+    background: var(--bg) !important;
 }
 
 footer,
-.built-with,
-.gradio-container footer {
+.built-with {
     display: none !important;
 }
 
-
-/* ==========================================
-   3. MAIN APPLICATION LAYOUT
-========================================== */
+/* =========================================
+   3. APPLICATION LAYOUT
+========================================= */
 
 #app-layout {
     display: flex !important;
     flex-wrap: nowrap !important;
     align-items: stretch !important;
     gap: 0 !important;
+
     width: 100% !important;
     min-height: 100vh !important;
     margin: 0 !important;
+
+    background: var(--bg) !important;
 }
 
-
-/* ==========================================
-   4. LEFT SIDEBAR
-========================================== */
+/* =========================================
+   4. SIDEBAR
+========================================= */
 
 #sidebar {
     position: relative !important;
-    flex: 0 0 285px !important;
-    width: 285px !important;
-    min-width: 285px !important;
+
+    flex: 0 0 260px !important;
+    width: 260px !important;
+    min-width: 260px !important;
     min-height: 100vh !important;
-    padding: 28px 22px 24px !important;
-    box-sizing: border-box !important;
-    background: var(--sage) !important;
-    border-right: 1px solid rgba(29, 37, 48, 0.07) !important;
+
+    padding: 28px 20px !important;
+
+    background: var(--surface) !important;
+    border-right: 1px solid var(--border) !important;
+
     gap: 0 !important;
 }
-
-/* Brand */
 
 .sidebar-brand {
     display: flex;
     align-items: center;
-    gap: 13px;
-    margin: 5px 0 42px;
+    gap: 12px;
+    margin: 4px 0 42px;
 }
 
 .brand-mark,
 .mobile-brand-mark {
-    width: 48px;
-    height: 48px;
-    flex: 0 0 48px;
     display: flex;
     align-items: center;
     justify-content: center;
-    position: relative;
-    border-radius: 17px;
-    color: var(--night);
-    background: linear-gradient(
-        135deg,
-        var(--orange),
-        var(--coral)
-    );
-    font-size: 25px;
-    box-shadow: 0 7px 18px rgba(238, 154, 77, .20);
+
+    width: 43px;
+    height: 43px;
+    flex: 0 0 43px;
+
+    border-radius: 12px;
+    background: var(--primary);
+    color: white;
+
+    font-size: 22px;
+    font-weight: 800;
 }
 
 .brand-mark i {
-    position: absolute;
-    font-size: 18px;
+    color: white;
     font-style: normal;
-    color: var(--white);
-    transform: translateY(2px);
 }
 
 .brand-copy strong {
     display: block;
-    color: var(--ink);
+    color: var(--text);
     font-size: 16px;
     font-weight: 800;
-    letter-spacing: -.5px;
 }
 
 .brand-copy small {
     display: block;
     margin-top: 4px;
-    color: var(--muted);
+    color: var(--text-muted);
     font-size: 11px;
 }
 
-
-/* New Chat Button */
-
 #new-chat-btn {
     width: 100% !important;
-    min-height: 52px !important;
-    margin: 0 0 34px !important;
-    border: 0 !important;
-    border-radius: 15px !important;
-    background: linear-gradient(
-        110deg,
-        var(--orange),
-        #F5A85B
-    ) !important;
-    color: var(--night) !important;
+    min-height: 48px !important;
+    margin-bottom: 35px !important;
+
+    border: none !important;
+    border-radius: 10px !important;
+
+    background: var(--primary) !important;
+    color: white !important;
+
     font-family: inherit !important;
-    font-size: 14px !important;
-    font-weight: 800 !important;
-    box-shadow: 0 7px 18px rgba(238, 154, 77, .16) !important;
-    transition: transform .18s ease, box-shadow .18s ease !important;
+    font-size: 13px !important;
+    font-weight: 700 !important;
+
+    box-shadow: none !important;
 }
 
 #new-chat-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 22px rgba(238, 154, 77, .24) !important;
+    background: var(--primary-dark) !important;
 }
 
-
-/* Recent Chats */
-
 .sidebar-section-label {
-    margin: 0 0 15px 5px;
-    color: var(--muted);
+    margin: 0 0 14px 4px;
+
+    color: var(--text-muted);
     font-size: 10px;
     font-weight: 800;
-    letter-spacing: 1.2px;
+    letter-spacing: 1px;
 }
 
 .history-placeholder {
     display: flex;
     align-items: center;
     gap: 12px;
+
     padding: 13px 10px;
-    border-radius: 13px;
-    background: rgba(255, 255, 255, .48);
+    border: 1px solid var(--border);
+    border-radius: 11px;
+
+    background: var(--surface-soft);
 }
 
 .history-icon {
     display: grid;
     place-items: center;
+
     width: 34px;
     height: 34px;
-    border-radius: 11px;
-    background: #FFFFFF;
-    color: var(--orange-deep);
-    font-size: 19px;
-}
 
-.history-placeholder strong,
-.history-placeholder small {
-    display: block;
+    border-radius: 9px;
+    background: white;
+    color: var(--primary);
+    font-size: 18px;
 }
 
 .history-placeholder strong {
-    color: var(--ink);
+    display: block;
+    color: var(--text);
     font-size: 11px;
-    font-weight: 700;
 }
 
 .history-placeholder small {
+    display: block;
     margin-top: 4px;
-    color: var(--muted);
+    color: var(--text-muted);
     font-size: 10px;
-    line-height: 1.5;
 }
 
 .sidebar-divider {
     height: 1px;
-    margin: 27px 0 20px;
-    background: var(--line);
+    margin: 25px 0 18px;
+    background: var(--border);
 }
 
 .sidebar-link {
     padding: 12px 7px;
-    color: #56606A;
+    color: var(--text-secondary);
     font-size: 12px;
     font-weight: 600;
 }
 
-
-/* Bottom Sidebar Card */
-
 .sidebar-bottom-card {
     position: absolute;
-    left: 22px;
-    right: 22px;
-    bottom: 25px;
+    left: 20px;
+    right: 20px;
+    bottom: 24px;
+
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 17px 14px;
-    border: 1px solid rgba(238, 154, 77, .13);
-    border-radius: 17px;
-    background: linear-gradient(
-        120deg,
-        #FFF3DD,
-        #FBE3C5
-    );
+    gap: 11px;
+
+    padding: 14px;
+
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface-soft);
 }
 
 .mini-heart {
     display: grid;
     place-items: center;
+
     width: 34px;
     height: 34px;
-    border-radius: 12px;
-    background: var(--white);
-    color: var(--coral);
-    font-size: 19px;
-}
 
-.sidebar-bottom-card strong,
-.sidebar-bottom-card small {
-    display: block;
+    border-radius: 9px;
+    background: white;
+    color: var(--primary);
 }
 
 .sidebar-bottom-card strong {
-    color: var(--ink);
+    display: block;
+    color: var(--text);
     font-size: 11px;
-    font-weight: 800;
 }
 
 .sidebar-bottom-card small {
+    display: block;
     margin-top: 4px;
-    color: #8B8176;
+    color: var(--text-muted);
     font-size: 10px;
 }
 
-
-/* ==========================================
-   5. MAIN CHAT AREA
-========================================== */
+/* =========================================
+   5. MAIN PANEL
+========================================= */
 
 #main-panel {
     position: relative !important;
+
     flex: 1 1 auto !important;
     min-width: 0 !important;
     min-height: 100vh !important;
-    padding: 25px clamp(22px, 4vw, 64px) 20px !important;
-    box-sizing: border-box !important;
-    background:
-        radial-gradient(
-            circle at 100% 100%,
-            rgba(247, 185, 85, .13),
-            transparent 25%
-        ),
-        var(--mist) !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+
+    padding: 24px clamp(20px, 4vw, 65px) 20px !important;
+
+    background: var(--bg) !important;
     gap: 0 !important;
 }
 
-
-/* Top Bar */
+/* =========================================
+   6. TOP BAR
+========================================= */
 
 #topbar {
     display: flex !important;
     align-items: center !important;
     justify-content: space-between !important;
-    min-height: 42px !important;
-    margin-bottom: 8px !important;
+
+    min-height: 45px !important;
+    margin-bottom: 12px !important;
 }
 
 .mobile-brand {
@@ -321,12 +323,16 @@ footer,
 .online-pill {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 9px;
+
     padding: 9px 14px;
-    border: 1px solid rgba(29, 37, 48, .05);
-    border-radius: 99px;
-    background: #FFFFFF;
-    color: #59636B;
+
+    border: 1px solid var(--border);
+    border-radius: 30px;
+
+    background: white;
+    color: var(--text-secondary);
+
     font-size: 11px;
     font-weight: 700;
 }
@@ -334,98 +340,98 @@ footer,
 .online-pill span {
     width: 8px;
     height: 8px;
+
     border-radius: 50%;
-    background: #62B88A;
-    box-shadow: 0 0 0 4px rgba(98, 184, 138, .12);
+    background: var(--success);
 }
 
-
-/* ==========================================
-   6. WELCOME SCREEN
-========================================== */
+/* =========================================
+   7. WELCOME SCREEN
+========================================= */
 
 #welcome-screen {
     flex: 1 1 auto !important;
     min-height: 0 !important;
+
     display: flex !important;
     justify-content: center !important;
     align-items: center !important;
-    padding: 15px 0 20px !important;
+
+    padding: 20px 0 !important;
 }
 
 .welcome-content {
     width: 100%;
-    text-align: center;
+    max-width: 720px;
+
     margin: auto;
-    padding: 20px 0;
+    padding: 20px;
+
+    text-align: center;
 }
-
-
-/* Welcome Icon */
 
 .welcome-orb {
     display: grid;
     place-items: center;
-    width: 116px;
-    height: 116px;
-    margin: 0 auto 30px;
-    border: 1px solid rgba(238, 154, 77, .22);
-    border-radius: 50%;
-    background: rgba(255, 255, 255, .72);
-    box-shadow:
-        0 0 0 10px rgba(247, 185, 85, .07),
-        0 12px 35px rgba(29, 37, 48, .05);
+
+    width: 94px;
+    height: 94px;
+
+    margin: 0 auto 27px;
+
+    border: 1px solid var(--border);
+    border-radius: 25px;
+
+    background: var(--primary-light);
 }
 
 .welcome-heart {
     display: grid;
     place-items: center;
-    width: 88px;
-    height: 88px;
-    border-radius: 50%;
-    background: linear-gradient(
-        145deg,
-        #FFD17F,
-        var(--coral)
-    );
-    color: var(--night);
-    font-size: 43px;
+
+    width: 70px;
+    height: 70px;
+
     position: relative;
+
+    border-radius: 20px;
+    background: var(--primary);
+    color: white;
+
+    font-size: 34px;
 }
 
 .welcome-heart span {
     position: absolute;
-    color: #FFFFFF;
-    font-size: 24px;
+    color: white;
+    font-size: 22px;
     font-weight: 800;
-    transform: translateY(3px);
 }
 
-
-/* Welcome Text */
-
 .welcome-title {
-    color: var(--ink);
-    font-size: clamp(28px, 3.7vw, 48px);
+    color: var(--text);
+
+    font-size: clamp(28px, 3.5vw, 43px);
     font-weight: 800;
+
     line-height: 1.2;
-    letter-spacing: -2px;
+    letter-spacing: -1.5px;
 }
 
 .welcome-title em {
-    color: var(--orange-deep);
+    color: var(--primary);
     font-style: normal;
 }
 
 .welcome-subtitle {
-    margin: 15px 0 30px;
-    color: #858D96;
-    font-size: clamp(13px, 1.3vw, 17px);
-    line-height: 1.6;
+    max-width: 540px;
+    margin: 14px auto 28px;
+
+    color: var(--text-secondary);
+
+    font-size: 14px;
+    line-height: 1.8;
 }
-
-
-/* Suggestion Chips */
 
 .suggestion-row {
     display: flex;
@@ -435,88 +441,143 @@ footer,
 }
 
 .suggestion-chip {
-    padding: 11px 17px;
-    border: 1px solid rgba(238, 154, 77, .45);
-    border-radius: 99px;
-    background: #FFF8EC;
-    color: #6D6255;
+    padding: 11px 16px;
+
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+
+    background: white;
+    color: var(--text-secondary);
+
     font-size: 12px;
-    font-weight: 700;
+    font-weight: 600;
+
+    transition: all .15s ease;
 }
 
+.suggestion-chip:hover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    color: var(--primary-dark);
+}
 
-/* ==========================================
-   7. CHAT WINDOW
-========================================== */
+/* =========================================
+   8. CHAT WINDOW - IMPORTANT
+========================================= */
 
 #chat-window {
     flex: 1 1 auto !important;
+
     width: 100% !important;
+    min-width: 0 !important;
     min-height: 300px !important;
+
     max-height: calc(100vh - 190px) !important;
+
     overflow-y: auto !important;
-    border: 0 !important;
-    border-radius: 18px !important;
-    background: transparent !important;
-    box-shadow: none !important;
+    overflow-x: hidden !important;
+
+    border: 1px solid var(--border) !important;
+    border-radius: 14px !important;
+
+    background: var(--surface) !important;
+
+    box-shadow: var(--shadow) !important;
 }
 
-#chat-window .message,
-#chat-window [data-testid="message"] {
-    font-family: 'Plus Jakarta Sans', sans-serif !important;
+/* Force readable text throughout chatbot */
+
+#chat-window,
+#chat-window *,
+#chat-window p,
+#chat-window span,
+#chat-window li,
+#chat-window div,
+#chat-window strong {
+    font-family: 'DM Sans', sans-serif !important;
+    color: var(--text) !important;
+}
+
+#chat-window p,
+#chat-window li {
     font-size: 14px !important;
-    line-height: 1.75 !important;
+    line-height: 1.8 !important;
 }
 
+#chat-window h1,
+#chat-window h2,
+#chat-window h3 {
+    color: var(--primary-dark) !important;
+    font-weight: 800 !important;
+}
 
-/* Assistant Messages */
+/* Assistant messages */
 
 #chat-window .message.bot,
-#chat-window [data-testid="bot"] {
-    border: 1px solid rgba(29, 37, 48, .05) !important;
-    border-radius: 18px 18px 18px 5px !important;
-    background: #FFFFFF !important;
-    color: var(--ink) !important;
-    box-shadow: 0 5px 18px rgba(29, 37, 48, .035) !important;
+#chat-window [data-testid="bot"],
+#chat-window [data-testid="bot-message"] {
+    background: var(--assistant-bg) !important;
+    color: var(--text) !important;
+    border-radius: 13px !important;
 }
 
-
-/* User Messages */
+/* User messages */
 
 #chat-window .message.user,
-#chat-window [data-testid="user"] {
-    border: 0 !important;
-    border-radius: 18px 18px 5px 18px !important;
-    background: #FCE2B8 !important;
-    color: var(--ink) !important;
+#chat-window [data-testid="user"],
+#chat-window [data-testid="user-message"] {
+    background: var(--user-bg) !important;
+    color: var(--text) !important;
+    border-radius: 13px !important;
 }
 
+/* Chat links */
 
-/* ==========================================
-   8. MESSAGE COMPOSER
-========================================== */
+#chat-window a {
+    color: var(--primary) !important;
+    text-decoration: underline !important;
+}
+
+/* Chat code */
+
+#chat-window pre,
+#chat-window code {
+    background: #EDF2EE !important;
+    color: #263A30 !important;
+    border-radius: 6px !important;
+}
+
+/* =========================================
+   9. MESSAGE COMPOSER
+========================================= */
 
 #composer-area {
     flex: 0 0 auto !important;
+
     width: 100% !important;
     max-width: 1000px !important;
+
     margin: 0 auto !important;
-    padding-top: 12px !important;
+    padding-top: 14px !important;
+
     gap: 0 !important;
 }
 
 #composer-row {
+    display: flex !important;
     align-items: center !important;
+
     gap: 10px !important;
-    padding: 8px 9px 8px 20px !important;
-    border: 1px solid rgba(29, 37, 48, .07) !important;
-    border-radius: 22px !important;
-    background: #FFFFFF !important;
-    box-shadow: 0 8px 28px rgba(29, 37, 48, .06) !important;
+
+    padding: 8px 9px 8px 17px !important;
+
+    border: 1px solid var(--border-strong) !important;
+    border-radius: 13px !important;
+
+    background: white !important;
+
+    box-shadow: 0 4px 15px rgba(24, 39, 32, .04) !important;
 }
-
-
-/* Text Input */
 
 #message-box,
 #message-box > div,
@@ -527,69 +588,107 @@ footer,
 }
 
 #message-box textarea {
-    min-height: 42px !important;
+    min-height: 43px !important;
     max-height: 120px !important;
-    padding: 11px 0 !important;
-    border: 0 !important;
+
+    padding: 12px 0 !important;
+
+    border: none !important;
     outline: none !important;
+
     background: transparent !important;
-    color: var(--ink) !important;
-    font-family: 'Plus Jakarta Sans', sans-serif !important;
-    font-size: 13px !important;
+    color: var(--text) !important;
+
+    font-family: 'DM Sans', sans-serif !important;
+    font-size: 14px !important;
+
     box-shadow: none !important;
 }
 
 #message-box textarea::placeholder {
-    color: #A0A6AD !important;
+    color: #78877E !important;
+    opacity: 1 !important;
 }
 
-
-/* Send Button */
-
 #send-btn {
-    width: 48px !important;
-    min-width: 48px !important;
-    height: 48px !important;
-    min-height: 48px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+
+    width: 45px !important;
+    min-width: 45px !important;
+
+    height: 45px !important;
+    min-height: 45px !important;
+
     padding: 0 !important;
-    border: 0 !important;
-    border-radius: 50% !important;
-    background: linear-gradient(
-        140deg,
-        var(--orange),
-        var(--orange-deep)
-    ) !important;
-    color: var(--night) !important;
-    font-size: 25px !important;
+
+    border: none !important;
+    border-radius: 10px !important;
+
+    background: var(--primary) !important;
+    color: white !important;
+
+    font-size: 21px !important;
     font-weight: 800 !important;
-    box-shadow: 0 5px 13px rgba(238, 154, 77, .22) !important;
+
+    box-shadow: none !important;
 }
 
 #send-btn:hover {
-    transform: translateY(-1px);
-    filter: brightness(1.03);
+    background: var(--primary-dark) !important;
 }
 
-
-/* Medical Disclaimer */
+/* =========================================
+   10. MEDICAL DISCLAIMER
+========================================= */
 
 .medical-note {
-    padding: 12px 5px 2px;
-    color: #9299A1;
+    padding: 12px 5px 3px;
+
+    color: var(--text-muted) !important;
+
     text-align: center;
-    font-size: 10px;
-    line-height: 1.5;
+    font-size: 11px;
+    line-height: 1.6;
 }
 
+/* =========================================
+   11. SCROLLBARS
+========================================= */
 
-/* ==========================================
-   9. MOBILE RESPONSIVENESS
-========================================== */
+#chat-window::-webkit-scrollbar {
+    width: 6px;
+}
+
+#chat-window::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#chat-window::-webkit-scrollbar-thumb {
+    background: #CBD8CF;
+    border-radius: 10px;
+}
+
+/* =========================================
+   12. MOBILE RESPONSIVENESS
+========================================= */
 
 @media (max-width: 760px) {
 
+    html,
+    body,
+    .gradio-container {
+        overflow-x: hidden !important;
+        width: 100% !important;
+    }
+
     #app-layout {
-        display: block !important;
+        display: flex !important;
+        flex-direction: column !important;
+
+        width: 100% !important;
+        min-height: 100dvh !important;
     }
 
     #sidebar {
@@ -597,44 +696,70 @@ footer,
     }
 
     #main-panel {
-        min-height: 100vh !important;
-        padding: 15px 14px 14px !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 100dvh !important;
+
+        padding: 14px 13px 12px !important;
     }
 
     #topbar {
-        margin-bottom: 4px !important;
+        min-height: 40px !important;
+        margin-bottom: 8px !important;
     }
 
     .mobile-brand {
         display: flex;
         align-items: center;
         gap: 9px;
-        color: var(--ink);
+
+        color: var(--text);
         font-size: 13px;
+        font-weight: 800;
     }
 
     .mobile-brand-mark {
-        width: 32px;
-        height: 32px;
-        min-width: 32px;
-        border-radius: 11px;
-        font-size: 17px;
+        width: 33px;
+        height: 33px;
+        min-width: 33px;
+
+        border-radius: 9px;
+        font-size: 16px;
+    }
+
+    .online-pill {
+        padding: 7px 10px;
+        font-size: 10px;
+    }
+
+    #welcome-screen {
+        padding: 20px 0 !important;
+    }
+
+    .welcome-content {
+        padding: 10px 3px;
     }
 
     .welcome-orb {
-        width: 88px;
-        height: 88px;
-        margin-bottom: 23px;
+        width: 78px;
+        height: 78px;
+        margin-bottom: 22px;
     }
 
     .welcome-heart {
-        width: 68px;
-        height: 68px;
-        font-size: 33px;
+        width: 58px;
+        height: 58px;
+        font-size: 29px;
     }
 
     .welcome-title {
+        font-size: 29px;
         letter-spacing: -1px;
+    }
+
+    .welcome-subtitle {
+        font-size: 13px;
+        margin-bottom: 23px;
     }
 
     .suggestion-row {
@@ -642,19 +767,53 @@ footer,
     }
 
     .suggestion-chip {
-        padding: 9px 12px;
+        padding: 9px 11px;
         font-size: 10px;
     }
 
     #chat-window {
-        max-height: calc(100vh - 170px) !important;
+        min-height: 250px !important;
+        max-height: calc(100dvh - 165px) !important;
+    }
+
+    #chat-window p,
+    #chat-window li {
+        font-size: 13px !important;
+    }
+
+    #composer-area {
+        padding-top: 10px !important;
+    }
+
+    #composer-row {
+        padding: 6px 7px 6px 12px !important;
+        gap: 7px !important;
+    }
+
+    #message-box textarea {
+        font-size: 13px !important;
+    }
+
+    #send-btn {
+        width: 41px !important;
+        min-width: 41px !important;
+        height: 41px !important;
+        min-height: 41px !important;
+    }
+
+    .medical-note {
+        font-size: 9px;
     }
 }
 
+/* =========================================
+   13. ACCESSIBILITY
+========================================= */
 
-/* ==========================================
-   10. ACCESSIBILITY
-========================================== */
+:focus-visible {
+    outline: 2px solid var(--primary) !important;
+    outline-offset: 3px !important;
+}
 
 @media (prefers-reduced-motion: reduce) {
     *,
@@ -662,6 +821,5 @@ footer,
     *::after {
         animation: none !important;
         transition: none !important;
-        scroll-behavior: auto !important;
     }
 }
