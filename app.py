@@ -2,6 +2,7 @@
 import json
 import re
 import difflib
+import time
 from pathlib import Path
 
 import joblib
@@ -379,16 +380,26 @@ def respond(message, history):
     history = history or []
 
     if not message or not message.strip():
-        return history, gr.update(), ""
+        yield gr.update(value=history), gr.update(), ""
+        return
 
     message = message.strip()
+    started_at = time.perf_counter()
 
-    updated_history = history + [
-        {"role": "user", "content": message}
+    pending_history = history + [
+        {"role": "user", "content": message},
+        {"role": "assistant", "content": "Thinking"}
     ]
 
+    yield (
+        gr.update(value=pending_history, visible=True),
+        gr.update(visible=False),
+        ""
+    )
+
+    time.sleep(0.1)
+
     try:
-        # Generate the response
         answer = build_reply(message, history)
 
     except Exception as e:
@@ -399,13 +410,18 @@ def respond(message, history):
             "Please try again."
         )
 
-    updated_history.append(
-        {"role": "assistant", "content": answer}
-    )
+    remaining_animation_time = 0.7 - (time.perf_counter() - started_at)
 
-    # Update chatbot, hide welcome screen, clear input
-    return (
-        updated_history,
+    if remaining_animation_time > 0:
+        time.sleep(remaining_animation_time)
+
+    updated_history = history + [
+        {"role": "user", "content": message},
+        {"role": "assistant", "content": answer}
+    ]
+
+    yield (
+        gr.update(value=updated_history, visible=True),
         gr.update(visible=False),
         ""
     )
@@ -415,7 +431,12 @@ def respond(message, history):
 # 9. BUILD INTERFACE
 # ==========================================
 
-with gr.Blocks(title="Health Assistant", elem_id="app-shell") as demo:
+with gr.Blocks(
+    title="Health Assistant",
+    elem_id="app-shell",
+    theme=theme,
+    css=CSS
+) as demo:
 
     with gr.Row(elem_id="app-layout", equal_height=True):
 
@@ -465,7 +486,7 @@ with gr.Blocks(title="Health Assistant", elem_id="app-shell") as demo:
                         <small>Get informed. Stay healthy.</small>
                     </div>
                 </div>
-            """)
+            """, elem_id="sidebar-bottom-wrap")
 
         # MAIN CHAT AREA
         with gr.Column(elem_id="main-panel", scale=1):
@@ -522,7 +543,8 @@ with gr.Blocks(title="Health Assistant", elem_id="app-shell") as demo:
                 elem_id="chat-window",
                 show_label=False,
                 placeholder="Your conversation will appear here.",
-                visible=False
+                visible=False,
+                type="messages"
             )
 
             # MESSAGE COMPOSER
@@ -585,7 +607,4 @@ with gr.Blocks(title="Health Assistant", elem_id="app-shell") as demo:
 # 10. LAUNCH
 # ==========================================
 
-demo.launch(
-    theme=theme,
-    css=CSS
-)
+demo.queue().launch()

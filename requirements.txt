@@ -1,3 +1,4 @@
 scikit-learn==1.6.1
 numpy
 joblib
+gradio==5.49.1
