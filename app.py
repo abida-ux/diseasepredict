@@ -2,13 +2,11 @@
 import json
 import re
 import difflib
-import time
 from pathlib import Path
 
 import joblib
 import numpy as np
 import gradio as gr
-import spaces
 
 
 # ==========================================
@@ -98,11 +96,6 @@ def stems(text):
 
 
 sym_stems = {low: stems(low) for low in lower_list}
-
-
-@spaces.GPU
-def gpu_placeholder():
-    return 0
 
 
 def get_text(content):
@@ -352,34 +345,7 @@ def build_reply(text, history):
 
 
 # ==========================================
-# 6. CHAT FUNCTION
-# ==========================================
-
-def chat(message, history):
-    text = get_text(message).strip()
-
-    if not text:
-        return ""
-
-    # Short analyzing animation
-    for index in range(3):
-        yield "Analyzing" + "." * (index + 1)
-        time.sleep(0.25)
-
-    # Generate actual response
-    reply = build_reply(text, history)
-
-    # Stream response
-    output = ""
-
-    for word in reply.split(" "):
-        output += word + " "
-        yield output
-        time.sleep(0.01)
-
-
-# ==========================================
-# 7. LOAD EXTERNAL CSS
+# 6. LOAD EXTERNAL CSS
 # ==========================================
 
 CSS_PATH = BASE_DIR / "style.css"
@@ -393,7 +359,7 @@ CSS = CSS_PATH.read_text(encoding="utf-8")
 
 
 # ==========================================
-# 8. GRADIO THEME
+# 7. GRADIO THEME
 # ==========================================
 
 theme = gr.themes.Soft(
@@ -406,46 +372,47 @@ theme = gr.themes.Soft(
 
 
 # ==========================================
-# 9. CHAT RESPONSE HANDLER
+# 8. CHAT RESPONSE HANDLER
 # ==========================================
 
 def respond(message, history):
     history = history or []
 
     if not message or not message.strip():
-        yield history, gr.update(visible=True)
-        return
+        return history, gr.update(), ""
+
+    message = message.strip()
 
     updated_history = history + [
-        {"role": "user", "content": message},
-        {"role": "assistant", "content": ""}
+        {"role": "user", "content": message}
     ]
 
-    # Hide welcome screen and show chatbot
-    yield updated_history, gr.update(visible=False)
-
     try:
-        for answer in chat(message, history):
-            updated_history[-1]["content"] = answer
-
-            yield (
-                updated_history,
-                gr.update(visible=False)
-            )
+        # Generate the response
+        answer = build_reply(message, history)
 
     except Exception as e:
         print("CHAT ERROR:", repr(e))
 
-        updated_history[-1]["content"] = (
+        answer = (
             "Sorry, something went wrong while processing your message. "
             "Please try again."
         )
 
-        yield updated_history, gr.update(visible=False)
+    updated_history.append(
+        {"role": "assistant", "content": answer}
+    )
+
+    # Update chatbot, hide welcome screen, clear input
+    return (
+        updated_history,
+        gr.update(visible=False),
+        ""
+    )
 
 
 # ==========================================
-# 10. BUILD INTERFACE
+# 9. BUILD INTERFACE
 # ==========================================
 
 with gr.Blocks(title="Health Assistant", elem_id="app-shell") as demo:
@@ -483,7 +450,9 @@ with gr.Blocks(title="Health Assistant", elem_id="app-shell") as demo:
                         <small>Your recent chats will appear here.</small>
                     </div>
                 </div>
+
                 <div class="sidebar-divider"></div>
+
                 <div class="sidebar-link">ⓘ &nbsp; About</div>
                 <div class="sidebar-link">◇ &nbsp; Disclaimer</div>
             """)
@@ -522,8 +491,11 @@ with gr.Blocks(title="Health Assistant", elem_id="app-shell") as demo:
             with welcome:
                 gr.HTML("""
                     <div class="welcome-content">
+
                         <div class="welcome-orb">
-                            <div class="welcome-heart">♥<span>⌁</span></div>
+                            <div class="welcome-heart">
+                                ♥<span>⌁</span>
+                            </div>
                         </div>
 
                         <div class="welcome-title">
@@ -540,10 +512,11 @@ with gr.Blocks(title="Health Assistant", elem_id="app-shell") as demo:
                             <span class="suggestion-chip">▣ &nbsp; Fatigue</span>
                             <span class="suggestion-chip">＋ &nbsp; Other symptoms</span>
                         </div>
+
                     </div>
                 """)
 
-            # CHATBOT IS OUTSIDE WELCOME SCREEN
+            # CHATBOT OUTSIDE WELCOME SCREEN
             chatbot = gr.Chatbot(
                 height=520,
                 elem_id="chat-window",
@@ -585,39 +558,34 @@ with gr.Blocks(title="Health Assistant", elem_id="app-shell") as demo:
     # ==========================================
 
     msg.submit(
-        respond,
+        fn=respond,
         inputs=[msg, chatbot],
-        outputs=[chatbot, welcome]
-    ).then(
-        lambda: "",
-        outputs=msg
+        outputs=[chatbot, welcome, msg]
     )
 
     send.click(
-        respond,
+        fn=respond,
         inputs=[msg, chatbot],
-        outputs=[chatbot, welcome]
-    ).then(
-        lambda: "",
-        outputs=msg
+        outputs=[chatbot, welcome, msg]
     )
 
     # NEW CHAT
     new_chat.click(
-        lambda: (
+        fn=lambda: (
             gr.update(value=[], visible=False),
-            "",
-            gr.update(visible=True)
+            gr.update(visible=True),
+            ""
         ),
-        outputs=[chatbot, msg, welcome]
+        inputs=[],
+        outputs=[chatbot, welcome, msg]
     )
 
 
 # ==========================================
-# 11. LAUNCH
+# 10. LAUNCH
 # ==========================================
 
-demo.queue().launch(
+demo.launch(
     theme=theme,
     css=CSS
 )
