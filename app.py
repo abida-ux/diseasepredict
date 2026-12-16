@@ -1,5 +1,6 @@
 
 import json
+import os
 import re
 import difflib
 import time
@@ -607,4 +608,7 @@ with gr.Blocks(
 # 10. LAUNCH
 # ==========================================
 
-demo.queue().launch()
+demo.queue().launch(
+    server_name="0.0.0.0",
+    server_port=int(os.environ.get("PORT", "7860")),
+)
