@@ -530,7 +530,6 @@ with gr.Blocks(title="Health Assistant", elem_id="app-shell") as demo:
     elem_id="chat-window",
     show_label=False,
     placeholder="Your conversation will appear here.",
-    bubble_full_width=False,
     visible=False
 )
 
