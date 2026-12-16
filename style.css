@@ -731,17 +731,48 @@ footer,
     border-bottom-right-radius: 5px !important;
 }
 
-#chat-window [data-testid="bot"][aria-label^="bot's message: Thinking"]::after {
-    display: inline-block;
-    width: 1.25em;
-    color: var(--primary) !important;
-    content: "...";
-    animation: typing-pulse 0.75s ease-in-out infinite;
+#chat-window [data-testid="bot"][aria-label^="bot's message: Thinking"] {
+    display: flex !important;
+    align-items: center;
+    gap: 9px;
+    min-height: 42px;
+    color: #64746A !important;
+    font-weight: 600 !important;
+    animation: thinking-appear 220ms ease-out both;
 }
 
-@keyframes typing-pulse {
-    0%, 100% { opacity: 0.3; }
-    50% { opacity: 1; }
+#chat-window [data-testid="bot"][aria-label^="bot's message: Thinking"]::before {
+    flex: 0 0 14px;
+    width: 14px;
+    height: 14px;
+    border: 2px solid #DCE7E0;
+    border-top-color: var(--primary);
+    border-right-color: var(--primary);
+    border-radius: 50%;
+    content: "";
+    animation: thinking-spin 800ms linear infinite;
+}
+
+#chat-window [data-testid="bot"][aria-label^="bot's message: Thinking"]::after {
+    width: 1.5em;
+    color: var(--primary) !important;
+    content: "...";
+    letter-spacing: 2px;
+    animation: thinking-pulse 900ms ease-in-out infinite;
+}
+
+@keyframes thinking-appear {
+    from { opacity: 0; transform: translateY(5px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes thinking-spin {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes thinking-pulse {
+    0%, 100% { opacity: 0.3; transform: translateY(0); }
+    50% { opacity: 1; transform: translateY(-1px); }
 }
 
 /* Chat links */

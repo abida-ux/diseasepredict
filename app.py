@@ -416,6 +416,21 @@ def respond(message, history):
     if remaining_animation_time > 0:
         time.sleep(remaining_animation_time)
 
+    chunk_count = min(24, max(3, (len(answer) + 23) // 24))
+    chunk_size = max(1, (len(answer) + chunk_count - 1) // chunk_count)
+
+    for end in range(chunk_size, len(answer), chunk_size):
+        partial_history = history + [
+            {"role": "user", "content": message},
+            {"role": "assistant", "content": answer[:end]}
+        ]
+        yield (
+            gr.update(value=partial_history, visible=True),
+            gr.update(visible=False),
+            ""
+        )
+        time.sleep(0.04)
+
     updated_history = history + [
         {"role": "user", "content": message},
         {"role": "assistant", "content": answer}
